@@ -4,7 +4,9 @@ import json
 import unittest
 from unittest.mock import patch
 import numpy as np
-from extractor import extract, decode_request, Rejected, CONTRACT, SOURCE
+import pymupdf
+from extractor import (extract, decode_request, render_trace, Rejected, CONTRACT, SOURCE, LEADS,
+                       TRACE_CONTRACT)
 from synthetic_pdf import combined_pdf
 
 
@@ -113,6 +115,55 @@ class ExtractorTests(unittest.TestCase):
         # El caso anterior prueba el parser real; esta aserción fija el dtype del productor.
         result = extract(combined_pdf())
         self.assertTrue(np.isfinite(np.asarray([lead['samples'] for lead in result['leads']])).all())
+
+
+def grid_pdf(*, inside=(), leads=LEADS, frames=1):
+    """Página sintética: encabezado con datos inventados afuera y cuadrícula con rótulos adentro."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=792, height=612)
+    page.insert_text((40, 40), 'Paciente Inventado 12345678', fontsize=12)
+    for index in range(frames):
+        page.draw_rect(pymupdf.Rect(20, 180 + index * 4, 772, 540 + index * 4), color=(1, 0.5, 0.5), width=0.85)
+    for index, name in enumerate(leads):
+        page.insert_text((40 + (index % 4) * 180, 220 + (index // 4) * 90), name, fontsize=10)
+    for text in inside:
+        page.insert_text((300, 500), text, fontsize=10)
+    return doc.tobytes()
+
+
+def inline_image_pdf():
+    """Imagen escrita dentro del contenido: no figura entre los objetos de la página."""
+    doc = pymupdf.open(stream=grid_pdf(), filetype='pdf')
+    page = doc[0]
+    page.clean_contents()
+    xref = page.get_contents()[0]
+    image = b'\nq 100 0 0 50 100 150 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI Q\n'
+    doc.update_stream(xref, doc.xref_stream(xref) + image)
+    data = doc.tobytes()
+    check = pymupdf.open(stream=data, filetype='pdf')[0]
+    assert not check.get_images() and any(kind == 'fill-image' for kind, *_ in check.get_bboxlog())
+    return data
+
+
+class RenderTraceTests(unittest.TestCase):
+    def test_renders_only_the_grid_area(self):
+        result = render_trace(grid_pdf())
+        self.assertEqual(set(result), {'contract', 'pngBase64'})
+        self.assertEqual(result['contract'], TRACE_CONTRACT)
+        pixmap = pymupdf.Pixmap(base64.b64decode(result['pngBase64']))
+        # 752 x 360 puntos de cuadrícula a 2,5x: el encabezado queda fuera.
+        self.assertEqual((pixmap.width, pixmap.height), (1880, 900))
+
+    def test_fails_closed_when_the_crop_is_not_provably_safe(self):
+        with_image = pymupdf.open(stream=grid_pdf(), filetype='pdf')
+        pixel = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 4, 4), False)
+        with_image[0].insert_image(pymupdf.Rect(100, 300, 200, 350), pixmap=pixel)
+        for data in (grid_pdf(inside=['Inventado']), grid_pdf(leads=LEADS[:11]), grid_pdf(frames=0),
+                     grid_pdf(frames=2), with_image.tobytes(), inline_image_pdf()):
+            with self.assertRaisesRegex(Rejected, 'PDF_UNSUPPORTED'):
+                render_trace(data)
+        with self.assertRaisesRegex(Rejected, 'PDF_INVALID'):
+            render_trace(b'%PDF-roto')
 
 
 if __name__ == '__main__':

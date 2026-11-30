@@ -11,8 +11,8 @@ import { openUploadForm } from "../e2e/fixtures/npz-upload";
 
 const MAX_PDF_BYTES = 2 * 1024 * 1024;
 const FIXTURE_NAME = "ecg-sintetico-e022.pdf";
-const VIEWER = "Visor de la señal cruda del PDF";
-const REPORT = "Informe unificado";
+const TRACE = "Imagen del trazado del electrocardiograma tal como lo imprimió el equipo";
+const REPORT = "Análisis";
 const REQUEST = "Analizar estudio";
 const WAITING = "Analizando el estudio…";
 const E022_INDICATOR = "Puntuación de investigación para posible FEVI ≤45 %";
@@ -95,7 +95,7 @@ async function expectStudyDenied(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await expect(page.getByRole("heading", { name: "Sin acceso", exact: true })).toBeVisible();
   await expect(page.getByText("No tenés acceso a este estudio.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("figure", { name: VIEWER })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: TRACE })).toHaveCount(0);
   await expect(page.getByRole("region", { name: REPORT })).toHaveCount(0);
   await expect(page.getByRole("button", { name: REQUEST, exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: E022_INDICATOR })).toHaveCount(0);
@@ -123,11 +123,7 @@ test("PDF sintético: visor, pedido explícito a E022, informe persistido y rech
     // PDF redirige al estudio guardado; no muestra el mensaje de éxito del formulario NPZ.
     await expect(page).toHaveURL(/\/studies\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { name: "Estudio 1", level: 1 })).toBeVisible();
-    const viewer = page.getByRole("figure", { name: VIEWER });
-    await expect(viewer).toBeVisible();
-    await expect(viewer.getByRole("img", { name: /señal cruda del PDF$/ })).toHaveCount(12);
-    await viewer.getByRole("button", { name: "Ampliar la derivación II", exact: true }).click();
-    await expect(viewer.getByRole("group", { name: "Gráfica de la derivación II" }).getByText("Amplitud en microvoltios (uV)")).toBeVisible();
+    await expect(page.getByRole("img", { name: TRACE })).toBeVisible();
     const report = page.getByRole("region", { name: REPORT });
     await expect(report.getByRole("heading", { name: E022_INDICATOR })).toHaveCount(0);
     expect(await database.countAnalyses(tenantId)).toBe(0);

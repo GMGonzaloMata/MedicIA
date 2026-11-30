@@ -32,12 +32,12 @@ describe("SHD en el informe unificado", () => {
     expect(within(group).getByRole("meter", { name: `${SHD_TITLE}: 17,2 %` }).getAttribute("aria-valuenow")).toBe("17.2");
     expect(within(section).getByText(/no es la probabilidad de tener la enfermedad.*no un diagnóstico/)).toBeTruthy();
     expect(within(group).getByText(/shd-fusion/).closest("details")).toBeTruthy();
-    expect(screen.getByText(/Pedido analysis-visible/).closest("details")).toBeTruthy();
+    expect(screen.queryByText(/Pedido analysis-visible|Detalles del pedido/)).toBeNull();
     expect(screen.getByText("Informe parcial").closest("details")).toBeNull();
     expect(within(group).getByText(/shd-fusion · versión version-synthetic/)).toBeTruthy();
     expect(within(group).getByText("Datos no utilizados (ausentes o fuera de rango): edad, sexo. El modelo los completa internamente.")).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Función ventricular" })).toBeNull();
-    expect(screen.getByText(/EchoNext-Mini no disponible/)).toBeTruthy();
+    expect(screen.queryByText(/no disponible/)).toBeNull();
     expect(container.textContent).not.toMatch(/PRIVATE|umbral|alerta|diagnóstico confirmado/i);
     expect(screen.queryByText(/no se combinan/)).toBeNull();
   });

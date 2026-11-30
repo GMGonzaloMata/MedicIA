@@ -7,7 +7,7 @@ Nueva, visible cuando el informe publicado tiene una contribución de `shd` o de
 - **SHD**: «Puntuación de investigación de posible cardiopatía estructural moderada o mayor», en porcentaje, con la tarjeta del corazón y la barra que usa el análisis de EchoNext-Mini (decidido el 2026-11-30; antes era un número entre 0 y 1).
 - Mismo formato que el análisis de EchoNext-Mini: título, aviso, tarjeta y descripción.
 - Procedencia: modelo, versión, preparación y fecha de ejecución, en el desplegable «Detalles del modelo».
-- Si SHD es el único resultado, los datos del pedido y la cobertura van en «Detalles del pedido»; «Informe parcial» queda a la vista.
+- Si SHD es el único resultado, no se muestran los datos del pedido ni el aviso de modelos no disponibles (decidido el 2026-11-30); «Informe parcial» queda a la vista.
 - Aclaración: es un resultado de investigación sin calibrar; el porcentaje no es la probabilidad de tener la enfermedad ni un diagnóstico.
 - Variables faltantes, si hay: «Datos no utilizados (ausentes o fuera de rango): edad, sexo. El modelo los completa internamente.»
 - **EchoNext-Mini** (`shd`), si contribuyó: al mismo nivel y con la misma tarjeta, con su origen y su nota de compuesto. Deja de listarse en «Otros posibles hallazgos».

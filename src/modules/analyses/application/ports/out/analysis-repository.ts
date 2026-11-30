@@ -85,6 +85,9 @@ export interface IntegratedAnalysisRepository {
     analysisId: string;
   }): Promise<IntegratedAnalysisEntry | null>;
 
+  // Solo análisis integrados de ese estudio y clínica, del más reciente al más antiguo.
+  listIntegratedByStudy(input: { tenantId: string; studyId: string }): Promise<IntegratedAnalysisEntry[]>;
+
   // CAS: false = inexistente, revisión distinta o transición ya no aplicable. Releer antes de reintentar.
   claimIntegrated(input: IntegratedAnalysisMutation & { startedAt: Date }): Promise<boolean>;
   startIntegratedComponent(input: IntegratedAnalysisMutation & {

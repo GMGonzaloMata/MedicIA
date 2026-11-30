@@ -9,6 +9,8 @@ import { createDeleteStudy } from "./application/use-cases/delete-study";
 import { createGetAssignedPatient } from "./application/use-cases/get-assigned-patient";
 import { createGetDoctorOverview } from "./application/use-cases/get-doctor-overview";
 import { createGetStudyWaveform } from "./application/use-cases/get-study-waveform";
+import { createGetStudyTraceImage, type StudyTraceImage } from "./application/use-cases/get-study-trace-image";
+import type { PdfTraceRenderer } from "./application/ports/out/pdf-trace-renderer";
 import { createListDoctorPatients } from "./application/use-cases/list-doctor-patients";
 import { createListStudies } from "./application/use-cases/list-studies";
 import { createReadStudyModelInput } from "./application/use-cases/read-study-model-input";
@@ -38,6 +40,8 @@ function buildStudiesModule() {
       extraction,
       generateId: randomUUID,
     }),
+    createGetStudyTraceImage: (renderer: PdfTraceRenderer): ReturnType<typeof createGetStudyTraceImage> =>
+      createGetStudyTraceImage({ studies: prismaStudyRepository, storage, authorizeStudy, renderer }),
     uploadStudy: createUploadStudy({
       studies: prismaStudyRepository,
       storage,
@@ -74,6 +78,16 @@ export async function uploadConfiguredPdfStudy(input: UploadPdfStudyInput): Prom
   const extraction = createConfiguredPdfExtraction();
   if (!extraction) throw new PdfExtractionError("PDF_EXTRACTION_UNAVAILABLE");
   return getStudiesModule().createUploadPdfStudy(extraction)(input);
+}
+
+// El renderizador comparte la configuración del extractor; sin ella no hay imagen.
+export async function getConfiguredStudyTraceImage(
+  input: Parameters<ReturnType<typeof createGetStudyTraceImage>>[0],
+): Promise<StudyTraceImage> {
+  const { createConfiguredPdfTraceRenderer } = await import("./infrastructure/adapters/http-pdf-trace-renderer");
+  // Aun sin renderizador se autoriza: la respuesta no cambia según la configuración para quien no tiene acceso.
+  const renderer = createConfiguredPdfTraceRenderer() ?? { render: async () => null };
+  return getStudiesModule().createGetStudyTraceImage(renderer)(input);
 }
 
 type StudiesModule = ReturnType<typeof buildStudiesModule>;

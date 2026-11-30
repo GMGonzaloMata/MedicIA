@@ -11,6 +11,7 @@ import { ModelInferenceError } from "./domain/analysis-errors";
 import { createGetAnalysis } from "./application/use-cases/get-analysis";
 import { createGetIntegratedAnalysis } from "./application/use-cases/get-integrated-analysis";
 import { createHasAnalysisInProgress } from "./application/use-cases/has-analysis-in-progress";
+import { createListIntegratedAnalyses } from "./application/use-cases/list-integrated-analyses";
 import { createListAnalyses } from "./application/use-cases/list-analyses";
 import { createRequestAnalysis } from "./application/use-cases/request-analysis";
 import { createModelInference } from "./infrastructure/adapters/create-model-inference";
@@ -50,6 +51,14 @@ export async function requestConfiguredIntegratedAnalysis(input: Parameters<Requ
 // La consulta sigue disponible aunque el servicio de inferencia esté apagado o deje de estar configurado.
 export function createIntegratedReportQuery(): ReturnType<typeof createGetIntegratedAnalysis> {
   return createGetIntegratedAnalysis({
+    analyses: prismaAnalysisRepository,
+    studySource: createPdfAnalysisStudySource(),
+    now: () => new Date(),
+  });
+}
+
+export function createIntegratedHistoryQuery(): ReturnType<typeof createListIntegratedAnalyses> {
+  return createListIntegratedAnalyses({
     analyses: prismaAnalysisRepository,
     studySource: createPdfAnalysisStudySource(),
     now: () => new Date(),

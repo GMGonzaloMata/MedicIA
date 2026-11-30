@@ -86,7 +86,7 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
   const requester = published ? report.requestedBy : undefined;
   const requesterLabel = requester?.kind === "PATIENT" ? ANALYSIS_MESSAGES.requestedByPatient : requester?.fullName;
   const modelKeys = ["e022", "echonext", "shd"] as const;
-  // Con SHD como único resultado, los datos del pedido y la cobertura se consultan en desplegables.
+  // Con SHD como único resultado no se muestran los datos del pedido (están en el historial) ni la cobertura.
   const onlyShd = Boolean(shd) && !mini && !e022;
   const requestDetails = (
     <>
@@ -174,12 +174,7 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
           ) : null}
         </>
       ) : null}
-      {onlyShd ? (
-        <details className="text-sm text-muted">
-          <summary className="w-fit cursor-pointer rounded-control font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">Detalles del pedido</summary>
-          <div className="mt-2 space-y-2">{requestDetails}{coverageNotes}</div>
-        </details>
-      ) : coverageNotes}
+      {onlyShd ? null : coverageNotes}
     </div>
   );
 }

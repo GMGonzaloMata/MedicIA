@@ -154,6 +154,15 @@ export const prismaAnalysisRepository: AnalysisRepository & IntegratedAnalysisRe
     return row ? toIntegratedEntry(row) : null;
   },
 
+  async listIntegratedByStudy({ tenantId, studyId }) {
+    const rows = await prismaClient.analysis.findMany({
+      where: { tenantId, studyId, kind: "ECG_UNIFIED_V1" },
+      orderBy: { requestedAt: "desc" },
+      include: WITH_REQUESTER,
+    });
+    return rows.map(toIntegratedEntry);
+  },
+
   async claimIntegrated(input) {
     const entry = await readIntegratedMutation(input);
     if (!entry || entry.status !== "PENDING" || overallExpired(entry, input.startedAt)) return false;
