@@ -3,7 +3,9 @@ import { z } from "zod";
 import { ANALYSIS_FAILURE_CODES, type AnalysisRequester } from "./analysis";
 import { InvalidProbabilitiesError, parseProbabilities } from "./findings";
 
-const COMPONENT_KEYS = ["echonext", "e022"] as const;
+export const COMPONENT_KEYS = ["echonext", "e022", "shd"] as const;
+export const SHD_FIELDS = ["age_at_ecg", "sex", "ventricular_rate", "pr_interval", "qrs_duration", "qt_corrected"] as const;
+export type ShdField = (typeof SHD_FIELDS)[number];
 const nonEmptyText = z.string().refine((value) => value.trim().length > 0);
 const timestamp = z.iso.datetime();
 
@@ -14,6 +16,8 @@ const capabilitySchema = z.discriminatedUnion("status", [
 const capabilitiesSchema = z.strictObject({
   echonext: capabilitySchema,
   e022: capabilitySchema,
+  // Opcional para leer los informes guardados antes de sumar SHD (specs/013-modelo-shd-local).
+  shd: capabilitySchema.optional(),
 }).readonly();
 
 const unstartedFields = {
@@ -68,6 +72,13 @@ const e022ResultSchema = z.strictObject({
   target: z.literal("lvef_lte_45"),
   score: z.number().finite().min(0).max(1),
 }).readonly();
+const shdResultSchema = z.strictObject({
+  target: z.literal("shd_moderate_or_greater"),
+  score: z.number().finite().min(0).max(1),
+  // Solo nombres: ausentes o descartadas por estar fuera de rango, nunca sus valores.
+  missingFields: z.array(z.enum(SHD_FIELDS)).refine((fields) => new Set(fields).size === fields.length).readonly(),
+  protocolSha256: z.string().regex(/^[0-9a-f]{64}$/),
+}).readonly();
 const echoNextExecutionSchema = z.discriminatedUnion("status", [
   pendingSchema, processingSchema, failedSchema,
   z.strictObject({ ...completedFields, result: echoNextResultSchema }).readonly(),
@@ -75,6 +86,11 @@ const echoNextExecutionSchema = z.discriminatedUnion("status", [
 const e022ExecutionSchema = z.discriminatedUnion("status", [
   pendingSchema, processingSchema, failedSchema,
   z.strictObject({ ...completedFields, result: e022ResultSchema }).readonly(),
+]);
+
+const shdExecutionSchema = z.discriminatedUnion("status", [
+  pendingSchema, processingSchema, failedSchema,
+  z.strictObject({ ...completedFields, result: shdResultSchema }).readonly(),
 ]);
 
 const requestFields = {
@@ -91,11 +107,12 @@ const reportSchema = z.strictObject({
   components: z.strictObject({
     echonext: echoNextExecutionSchema.optional(),
     e022: e022ExecutionSchema.optional(),
+    shd: shdExecutionSchema.optional(),
   }).readonly(),
 }).superRefine((report, context) => {
   let requestedCount = 0;
   for (const key of COMPONENT_KEYS) {
-    const isAvailable = report.capabilities[key].status === "AVAILABLE";
+    const isAvailable = report.capabilities[key]?.status === "AVAILABLE";
     const execution = report.components[key];
     if (isAvailable) requestedCount += 1;
     if (isAvailable !== Object.hasOwn(report.components, key) || (isAvailable && execution === undefined)) {
@@ -125,16 +142,18 @@ const reportSchema = z.strictObject({
 export type UnifiedReport = z.infer<typeof reportSchema>;
 type EchoNextExecution = NonNullable<UnifiedReport["components"]["echonext"]>;
 type E022Execution = NonNullable<UnifiedReport["components"]["e022"]>;
+type ShdExecution = NonNullable<UnifiedReport["components"]["shd"]>;
 type ComponentProgress = Readonly<Pick<E022Execution, "status" | "startedAt" | "finishedAt" | "failureCode">>;
 type UnifiedContribution =
   | Readonly<{ component: "echonext"; execution: Extract<EchoNextExecution, { status: "COMPLETED" }> }>
-  | Readonly<{ component: "e022"; execution: Extract<E022Execution, { status: "COMPLETED" }> }>;
+  | Readonly<{ component: "e022"; execution: Extract<E022Execution, { status: "COMPLETED" }> }>
+  | Readonly<{ component: "shd"; execution: Extract<ShdExecution, { status: "COMPLETED" }> }>;
 type PublicationSummary = Readonly<{
   analysisId: string;
   studyId: string;
   requestedAt: string;
   capabilities: UnifiedReport["capabilities"];
-  components: Readonly<{ echonext?: ComponentProgress; e022?: ComponentProgress }>;
+  components: Readonly<{ echonext?: ComponentProgress; e022?: ComponentProgress; shd?: ComponentProgress }>;
 }>;
 export type UnifiedReportPublication = PublicationSummary & (
   | Readonly<{ coverage: "WAITING" | "NONE" }>
@@ -177,11 +196,12 @@ export function createUnifiedReport(value: unknown): UnifiedReport {
     components: {
       ...(request.capabilities.echonext.status === "AVAILABLE" ? { echonext: pending } : {}),
       ...(request.capabilities.e022.status === "AVAILABLE" ? { e022: pending } : {}),
+      ...(request.capabilities.shd?.status === "AVAILABLE" ? { shd: pending } : {}),
     },
   });
 }
 
-function toProgress(execution: EchoNextExecution | E022Execution): ComponentProgress {
+function toProgress(execution: EchoNextExecution | E022Execution | ShdExecution): ComponentProgress {
   return Object.freeze({
     status: execution.status,
     startedAt: execution.startedAt,
@@ -193,7 +213,7 @@ function toProgress(execution: EchoNextExecution | E022Execution): ComponentProg
 /** Publica solo después de todos los terminales, sin fusionar ni ordenar por puntuación. */
 export function publishUnifiedReport(value: unknown): UnifiedReportPublication {
   const report = parseUnifiedReport(value);
-  const { echonext, e022 } = report.components;
+  const { echonext, e022, shd } = report.components;
   const summary: PublicationSummary = {
     analysisId: report.analysisId,
     studyId: report.studyId,
@@ -202,6 +222,7 @@ export function publishUnifiedReport(value: unknown): UnifiedReportPublication {
     components: Object.freeze({
       ...(echonext ? { echonext: toProgress(echonext) } : {}),
       ...(e022 ? { e022: toProgress(e022) } : {}),
+      ...(shd ? { shd: toProgress(shd) } : {}),
     }),
   };
   const waiting = Object.values(report.components).some((execution) =>
@@ -215,10 +236,14 @@ export function publishUnifiedReport(value: unknown): UnifiedReportPublication {
   if (e022?.status === "COMPLETED") {
     contributions.push(Object.freeze({ component: "e022", execution: e022 }));
   }
+  if (shd?.status === "COMPLETED") {
+    contributions.push(Object.freeze({ component: "shd", execution: shd }));
+  }
   if (contributions.length === 0) return Object.freeze({ ...summary, coverage: "NONE" });
   return Object.freeze({
     ...summary,
-    coverage: contributions.length === 2 ? "COMPLETE" : "PARTIAL",
+    // Completo solo si aportaron todos los modelos que declara el pedido (dos en los anteriores a SHD).
+    coverage: contributions.length === Object.keys(report.capabilities).length ? "COMPLETE" : "PARTIAL",
     contributions: Object.freeze(contributions),
   });
 }

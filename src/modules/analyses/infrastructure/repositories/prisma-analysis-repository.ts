@@ -7,7 +7,7 @@ import type { AnalysisRepository, IntegratedAnalysisEntry, IntegratedAnalysisMut
 import { ANALYSIS_MODEL_TIMEOUT_MS, ANALYSIS_STALE_AFTER_MS, type AnalysisEntry } from "../../domain/analysis";
 import { AnalysisInProgressError } from "../../domain/analysis-errors";
 import { parseProbabilities } from "../../domain/findings";
-import { InvalidUnifiedReportError, parseUnifiedReport, publishUnifiedReport, type UnifiedReport } from "../../domain/unified-report";
+import { COMPONENT_KEYS, InvalidUnifiedReportError, parseUnifiedReport, publishUnifiedReport, type UnifiedReport } from "../../domain/unified-report";
 
 const WITH_REQUESTER = {
   requestedBy: { select: { fullName: true } },
@@ -66,7 +66,6 @@ function toIntegratedEntry(row: AnalysisRow): IntegratedAnalysisEntry {
 }
 
 const INTEGRATED_KIND = "ECG_UNIFIED_V1";
-const COMPONENTS = ["echonext", "e022"] as const;
 
 function clockTime(now: Date): number {
   const time = now.getTime();
@@ -78,7 +77,7 @@ function overallExpired(entry: IntegratedAnalysisEntry, now: Date): boolean {
   return clockTime(now) - entry.requestedAt.getTime() >= ANALYSIS_STALE_AFTER_MS;
 }
 
-function componentExpired(execution: NonNullable<UnifiedReport["components"]["e022"]>, now: Date): boolean {
+function componentExpired(execution: NonNullable<UnifiedReport["components"][keyof UnifiedReport["components"]]>, now: Date): boolean {
   return execution.status === "PROCESSING"
     && clockTime(now) - Date.parse(execution.startedAt) >= ANALYSIS_MODEL_TIMEOUT_MS;
 }
@@ -196,10 +195,11 @@ export const prismaAnalysisRepository: AnalysisRepository & IntegratedAnalysisRe
     const entry = await readIntegratedMutation(input);
     if (!entry) return false;
     const allExpired = overallExpired(entry, input.now);
-    const components = { ...entry.integratedResult.components };
+    // `parseUnifiedReport` vuelve a validar abajo el documento resultante, componente por componente.
+    const components: Record<string, unknown> = { ...entry.integratedResult.components };
     let changed = false;
-    for (const component of COMPONENTS) {
-      const execution = components[component];
+    for (const component of COMPONENT_KEYS) {
+      const execution = entry.integratedResult.components[component];
       if (!execution || execution.status === "COMPLETED" || execution.status === "FAILED"
         || (!allExpired && !componentExpired(execution, input.now))) continue;
       components[component] = {

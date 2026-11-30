@@ -31,7 +31,7 @@ describe("formulario PDF, acciones simuladas explícitamente", () => {
     const file = screen.getByLabelText("Archivo del electrocardiograma");
     expect(file.getAttribute("accept")).toBe(".pdf"); expect(file.getAttribute("aria-describedby")).toBe("study-file-hint pdf-availability");
     expect(screen.getByText("Un PDF Mortara compatible de hasta 2 MB (2.097.152 bytes). No se admiten PDFs escaneados ni de otros fabricantes.")).toBeTruthy();
-    expect(screen.getByText("Al guardar el PDF, se abrirá el estudio. Desde allí podés solicitar el análisis con E022.")).toBeTruthy();
+    expect(screen.getByText("Al guardar el PDF, se abrirá el estudio. Desde allí podés solicitar el análisis integrado.")).toBeTruthy();
     expect(screen.queryByText("La carga PDF todavía no está habilitada. Podés seguir usando la carga NPZ de compatibilidad.")).toBeNull();
     expect(container.querySelector("input[type=hidden][name=type]")).toBeNull();
     expect(container.querySelector("[aria-live=polite]")).toBeTruthy();

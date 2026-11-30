@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Quedan 2 marcas [NEEDS CLARIFICATION] (FR-008: alerta con umbral; US2 escenario 4: convivencia con el `shd` de EchoNext), a resolver con el responsable.
+- Las dudas sobre la alerta por umbral y la convivencia con el `shd` de EchoNext se resolvieron el 2026-11-29 (ver Clarifications en la spec).
 - Se mencionan PyTorch y SageMaker solo en Supuestos y alcance, para delimitar la etapa y cumplir la constitución (código del modelo fuera del repositorio); no fijan diseño.

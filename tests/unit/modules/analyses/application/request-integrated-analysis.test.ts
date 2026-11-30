@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Prisma } from "../../../../../generated/prisma/client";
 import type { IntegratedAnalysisEntry } from "@/modules/analyses/application/ports/out/analysis-repository";
-import type { RawEcgCapabilities } from "@/modules/analyses/application/ports/out/raw-ecg-inference";
+import type { RawEcgCapabilities, RawEcgInference } from "@/modules/analyses/application/ports/out/raw-ecg-inference";
 import type { IntegratedStudySource, StudyExtraction } from "@/modules/analyses/application/ports/out/study-source";
 import { createRequestIntegratedAnalysis } from "@/modules/analyses/application/use-cases/request-integrated-analysis";
 import { ModelInferenceError } from "@/modules/analyses/domain/analysis-errors";
@@ -71,7 +71,8 @@ async function setup(capabilities: RawEcgCapabilities = e022Only) {
   const predict = vi.fn(async ({ component }: { component: "echonext" | "e022"; signal: AbortSignal }) => prediction(component) as unknown);
   const expire = vi.spyOn(repository, "expireIntegratedStale").mockImplementation(async (args) => { events.push("expire"); return originalExpire(args); });
   const generateId = vi.fn(() => `integrated-${++ids}`);
-  const request = createRequestIntegratedAnalysis({ analyses: repository, studySource: { authorize, readExtraction }, rawEcgInference: { getCapabilities, predict }, now: () => time, generateId });
+  // El doble solo declara los dos componentes que estas pruebas habilitan; el puerto admite además SHD.
+  const request = createRequestIntegratedAnalysis({ analyses: repository, studySource: { authorize, readExtraction }, rawEcgInference: { getCapabilities, predict: predict as RawEcgInference["predict"] }, now: () => time, generateId });
   const read = (analysisId = "integrated-1") => repository.findIntegratedById({ ...scope, analysisId });
   return { request, read, predict, authorize, readExtraction, getCapabilities, generateId, expire, extraction, events, advance(ms: number) { time = new Date(time.getTime() + ms); } };
 }
@@ -343,7 +344,8 @@ describe("composición explícita y preservación legacy", () => {
   it("la factory usa solo raw/source inyectados; no configura un fake/endpoint ni llama modelos al construir", async () => {
     const w = await setup();
     const { createIntegratedAnalysesModule } = await import("@/modules/analyses/composition");
-    const integratedModule = createIntegratedAnalysesModule({ studySource: { authorize: w.authorize, readExtraction: w.readExtraction }, rawEcgInference: { getCapabilities: w.getCapabilities, predict: w.predict } });
+    // Mismo motivo que en `setup`: el doble no declara SHD.
+    const integratedModule = createIntegratedAnalysesModule({ studySource: { authorize: w.authorize, readExtraction: w.readExtraction }, rawEcgInference: { getCapabilities: w.getCapabilities, predict: w.predict as RawEcgInference["predict"] } });
     expect(Object.keys(integratedModule)).toEqual(["requestIntegratedAnalysis"]);
     expect(w.authorize).not.toHaveBeenCalled(); expect(w.predict).not.toHaveBeenCalled(); expect(w.getCapabilities).not.toHaveBeenCalled(); expect(connections.legacyModelFactory).not.toHaveBeenCalled();
     const pending = await integratedModule.requestIntegratedAnalysis(input);

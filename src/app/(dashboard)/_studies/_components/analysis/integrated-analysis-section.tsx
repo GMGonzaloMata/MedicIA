@@ -95,7 +95,7 @@ function IntegratedAnalysisPanel({ studyId, analysisId }: IntegratedAnalysisSect
         <p className="font-label text-sm font-medium text-primary">Apoyo clínico con IA</p>
         <h2 id="integrated-analysis-title" className="text-2xl font-semibold">Informe unificado</h2>
         <p className="text-sm text-muted">Solicitá el análisis de este ECG en PDF. No es un diagnóstico ni una estimación numérica de la FEVI.</p>
-        {!report ? <p className="text-sm text-muted">EchoNext-Mini no está habilitado para PDF. Su ausencia no impide publicar un resultado válido de E022.</p> : null}
+        {!report ? <p className="text-sm text-muted">EchoNext-Mini no está habilitado para PDF. Su ausencia no impide publicar un resultado válido de otro modelo.</p> : null}
       </div>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={request} disabled={isRequesting || unresolved} className={primaryButtonClassName}>

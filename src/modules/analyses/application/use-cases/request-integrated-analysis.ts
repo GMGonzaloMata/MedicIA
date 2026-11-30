@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ANALYSIS_MODEL_TIMEOUT_MS, ANALYSIS_STALE_AFTER_MS, type AnalysisActor, type AnalysisFailureCode } from "../../domain/analysis";
 import { AnalysisNotFoundError, ModelInferenceError } from "../../domain/analysis-errors";
-import { createUnifiedReport, parseUnifiedReport, publishUnifiedReport, type UnifiedReportPublication } from "../../domain/unified-report";
+import { COMPONENT_KEYS, createUnifiedReport, parseUnifiedReport, publishUnifiedReport, type UnifiedReportPublication } from "../../domain/unified-report";
 import type { IntegratedAnalysisComponent, IntegratedAnalysisEntry, IntegratedAnalysisRepository } from "../ports/out/analysis-repository";
 import type { RawEcgInference } from "../ports/out/raw-ecg-inference";
 import type { IntegratedStudySource } from "../ports/out/study-source";
@@ -20,17 +20,16 @@ export interface RequestIntegratedAnalysisResult {
   run: () => Promise<void>;
 }
 
-const COMPONENTS = ["echonext", "e022"] as const;
-// Un pedido tiene a lo sumo claim + dos inicios + dos terminales. Solo se reconcilia si avanzó revisión.
-const MAX_CAS_ATTEMPTS = 6;
+// Un pedido tiene a lo sumo claim + tres inicios + tres terminales. Solo se reconcilia si avanzó revisión.
+const MAX_CAS_ATTEMPTS = 8;
 const reference = z.string().max(128).refine((value) => value.trim().length > 0);
 const capability = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("AVAILABLE"), preprocessingReference: reference }),
   z.strictObject({ status: z.literal("NOT_AVAILABLE"), reason: reference }),
 ]);
-const capabilitiesSchema = z.strictObject({ echonext: capability, e022: capability });
+const capabilitiesSchema = z.strictObject({ echonext: capability, e022: capability, shd: capability.optional() });
 const replySchema = z.strictObject({
-  component: z.enum(COMPONENTS), modelName: reference, modelVersion: reference,
+  component: z.enum(COMPONENT_KEYS), modelName: reference, modelVersion: reference,
   preprocessingReference: reference, result: z.unknown(),
 });
 
@@ -76,7 +75,7 @@ export function createRequestIntegratedAnalysis({ analyses, studySource, rawEcgI
         throw new ModelInferenceError("MODEL_UNAVAILABLE");
       }
     })();
-    const requested = COMPONENTS.filter((key) => snapshot[key].status === "AVAILABLE");
+    const requested = COMPONENT_KEYS.filter((key) => snapshot[key]?.status === "AVAILABLE");
     if (requested.length === 0) throw new ModelInferenceError("MODEL_UNAVAILABLE");
     const input = await studySource.readExtraction({ actor, studyId });
     if (input.status === "NO_ACCESS") throw new AnalysisNotFoundError();
@@ -86,7 +85,7 @@ export function createRequestIntegratedAnalysis({ analyses, studySource, rawEcgI
     await analyses.expireIntegratedStale({ tenantId: actor.tenantId, studyId, now: requestedAt });
     const report = createUnifiedReport({
       analysisId: generateId(), studyId, requestedByUserId: actor.userId, requestedAt: requestedAt.toISOString(),
-      capabilities: Object.fromEntries(COMPONENTS.map((key) => [key, snapshot[key].status === "AVAILABLE" ? { status: "AVAILABLE" } : snapshot[key]])),
+      capabilities: Object.fromEntries(Object.entries(snapshot).map(([key, value]) => [key, value.status === "AVAILABLE" ? { status: "AVAILABLE" } : value])),
     });
     const pending = await analyses.insertIntegratedPending({
       tenantId: actor.tenantId, studyId, requestedByUserId: actor.userId, integratedResult: report,
@@ -125,7 +124,7 @@ export function createRequestIntegratedAnalysis({ analyses, studySource, rawEcgI
         if (input.status !== "READY") { await fail(component, "STUDY_FILE_UNAVAILABLE"); return; }
         if (signal?.aborted) { await fail(component, "TIMEOUT"); return; }
         const configuration = snapshot[component];
-        if (configuration.status !== "AVAILABLE") return;
+        if (configuration?.status !== "AVAILABLE") return;
         await expire();
         const started = await mutate((entry) => entry.status === "PROCESSING" && entry.integratedResult.components[component]?.status === "PENDING",
           (entry) => analyses.startIntegratedComponent({ ...scope, expectedRevision: entry.revision, component, startedAt: now(), preprocessingReference: configuration.preprocessingReference }));
