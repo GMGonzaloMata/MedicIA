@@ -83,7 +83,7 @@ resource "aws_iam_role_policy" "this" {
           "ecr:BatchGetImage",
           "ecr:GetDownloadUrlForLayer",
         ]
-        Resource = [var.ecr_repository_arn]
+        Resource = concat([var.ecr_repository_arn], var.additional_ecr_repository_arns)
       },
       {
         # AWS no permite limitar el token de autenticación de ECR a un recurso.

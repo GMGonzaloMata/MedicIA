@@ -8,6 +8,22 @@ locals {
     ManagedBy   = "terraform"
     Deployment  = "ec2-rds-demo"
   }
+  has_extractor            = var.extractor_image != ""
+  extractor_registry       = "${var.account_id}.dkr.ecr.${var.region}.amazonaws.com"
+  extractor_repository_arn = "arn:aws:ecr:${var.region}:${var.account_id}:repository/medicia-${var.environment}-pdf-extractor"
+  # La app solo ofrece PDF y SHD cuando el host corre el extractor.
+  pdf_environment = local.has_extractor ? merge(
+    {
+      PDF_EXTRACTION_ENDPOINT       = "http://127.0.0.1:8081/extract"
+      PDF_EXTRACTION_ALLOW_LOOPBACK = "1"
+    },
+    var.shd_endpoint_arn == "" ? {} : { SHD_SAGEMAKER_ENDPOINT_NAME = split("/", var.shd_endpoint_arn)[1] },
+  ) : {}
+  extractor_service = local.has_extractor ? templatefile("${path.module}/templates/medicia-extractor.service.tftpl", {
+    region   = var.region
+    registry = local.extractor_registry
+    image    = var.extractor_image
+  }) : ""
   # Solo referencias públicas; jamás valores ni lectura del secreto master.
   runtime_config = {
     region             = var.region
@@ -17,7 +33,7 @@ locals {
     release_key        = var.release_key
     release_sha256     = lower(var.release_sha256)
     database_address   = var.database_address
-    environment = {
+    environment = merge({
       NODE_ENV                = "production"
       HOSTNAME                = "127.0.0.1"
       PORT                    = "3000"
@@ -32,7 +48,7 @@ locals {
       COGNITO_CLIENT_ID       = var.runtime_references.cognito_client_id
       STUDIES_BUCKET          = var.runtime_references.studies_bucket_name
       SAGEMAKER_ENDPOINT_NAME = split("/", var.runtime_references.echonext_endpoint_arn)[1]
-    }
+    }, local.pdf_environment)
   }
   runtime_script = templatefile("${path.module}/templates/runtime.sh.tftpl", {
     runtime_root          = "/run/medicia"
@@ -95,6 +111,7 @@ locals {
     acme_timer              = chomp(file("${path.module}/templates/medicia-acme.timer.tftpl"))
     bootstrap_files_json    = jsonencode(local.bootstrap_files)
     prerequisite_script_raw = file("${path.module}/templates/prerequisites.sh")
+    extractor_service       = chomp(local.extractor_service)
   })
 }
 
@@ -122,7 +139,7 @@ resource "aws_iam_role_policy" "runtime" {
   policy = jsonencode({
     Version = "2012-10-17"
     # Misma intersección que demo-boundary; el límite NO concede permisos por sí solo.
-    Statement = [
+    Statement = concat([
       {
         Sid       = "EstadoDelAgente"
         Effect    = "Allow"
@@ -180,7 +197,21 @@ resource "aws_iam_role_policy" "runtime" {
         Action   = ["sagemaker:InvokeEndpoint"]
         Resource = sort(tolist(setunion(toset([var.runtime_references.echonext_endpoint_arn]), var.runtime_references.additional_endpoint_arns)))
       },
-    ]
+      ], local.has_extractor ? [
+      {
+        Sid      = "ImagenDelExtractor"
+        Effect   = "Allow"
+        Action   = ["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+        Resource = [local.extractor_repository_arn]
+      },
+      {
+        # AWS no permite limitar el token de autenticación de ECR a un recurso.
+        Sid      = "TokenDeEcr"
+        Effect   = "Allow"
+        Action   = ["ecr:GetAuthorizationToken"]
+        Resource = ["*"]
+      },
+    ] : [])
   })
 }
 

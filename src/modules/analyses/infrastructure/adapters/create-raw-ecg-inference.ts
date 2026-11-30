@@ -1,8 +1,10 @@
 import "server-only";
+import { createSageMakerRuntimeClient } from "@/infrastructure/aws/sagemaker/sagemaker-runtime-client";
 import type { RawEcgInference } from "../../application/ports/out/raw-ecg-inference";
 import { ModelInferenceError } from "../../domain/analysis-errors";
 import { createHttpRawEcgInference } from "./http-raw-ecg-inference";
 import { createHttpShdInference } from "./http-shd-inference";
+import { createSageMakerShdInference } from "./sagemaker-shd-inference";
 
 type ModelFactory = typeof createHttpRawEcgInference;
 
@@ -17,6 +19,19 @@ function configured(factory: ModelFactory, endpoint?: string, modelSha256?: stri
   }
 }
 
+// SHD tiene dos formas excluyentes: el punto de inferencia (desplegado) o el servicio local. Con las dos configuradas
+// no se elige ninguna.
+function configuredShd(): RawEcgInference | null {
+  const endpointName = process.env.SHD_SAGEMAKER_ENDPOINT_NAME;
+  if (!endpointName) {
+    return configured(createHttpShdInference, process.env.SHD_INFERENCE_ENDPOINT,
+      process.env.SHD_MODEL_SHA256, process.env.SHD_PREPROCESSING_SHA256);
+  }
+  const region = process.env.AWS_REGION;
+  if (!region || process.env.SHD_INFERENCE_ENDPOINT) return null;
+  return createSageMakerShdInference({ client: createSageMakerRuntimeClient({ region }), endpointName });
+}
+
 /**
  * Cada modelo se habilita con su propia configuración y alcanza con uno. Los hashes son una declaración verificada
  * del operador, no descubrimiento ni healthcheck.
@@ -24,8 +39,7 @@ function configured(factory: ModelFactory, endpoint?: string, modelSha256?: stri
 export function createRawEcgInference(): RawEcgInference | null {
   const e022 = configured(createHttpRawEcgInference, process.env.E022_INFERENCE_ENDPOINT,
     process.env.E022_MODEL_SHA256, process.env.E022_PREPROCESSING_SHA256);
-  const shd = configured(createHttpShdInference, process.env.SHD_INFERENCE_ENDPOINT,
-    process.env.SHD_MODEL_SHA256, process.env.SHD_PREPROCESSING_SHA256);
+  const shd = configuredShd();
   if (!e022 && !shd) return null;
 
   const capabilities = Object.freeze({

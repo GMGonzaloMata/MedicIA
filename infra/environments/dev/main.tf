@@ -45,8 +45,12 @@ module "demo_host" {
     cognito_client_id        = module.identity.user_pool_client_id
     studies_bucket_name      = module.study_storage.bucket_name
     echonext_endpoint_arn    = "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini"
-    additional_endpoint_arns = []
+    additional_endpoint_arns = var.demo.extractor_image == "" ? [] : ["arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd"]
   }
+
+  # Con la imagen del extractor, la demo ofrece PDF y SHD (015).
+  extractor_image  = var.demo.extractor_image
+  shd_endpoint_arn = var.demo.extractor_image == "" ? "" : "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd"
 }
 
 module "identity" {
@@ -92,6 +96,23 @@ module "model_registry" {
   name        = "echonext-mini"
 }
 
+# Repositorios de las imágenes de SHD (inferencia) y del extractor de PDF (corre en la EC2 de la demo) (015).
+module "shd_registry" {
+  source = "../../modules/model-registry"
+
+  environment = "dev"
+  account_id  = "896618135592"
+  name        = "shd"
+}
+
+module "extractor_registry" {
+  source = "../../modules/model-registry"
+
+  environment = "dev"
+  account_id  = "896618135592"
+  name        = "pdf-extractor"
+}
+
 # Rol que SageMaker asume para leer los artefactos del bucket, descargar la imagen y escribir registros.
 module "sagemaker_execution_role" {
   source = "../../modules/sagemaker-execution-role"
@@ -100,6 +121,8 @@ module "sagemaker_execution_role" {
   account_id           = "896618135592"
   artifacts_bucket_arn = module.model_artifacts.bucket_arn
   ecr_repository_arn   = module.model_registry.repository_arn
+  # SHD (015).
+  additional_ecr_repository_arns = [module.shd_registry.repository_arn]
 
   # La crea infra/bootstrap. Se escribe el ARN porque cada raíz tiene su propio estado.
   permissions_boundary_arn = "arn:aws:iam::896618135592:policy/medicia-dev-sagemaker-boundary"

@@ -151,6 +151,33 @@ variable "release_sha256" {
   }
 }
 
+variable "extractor_image" {
+  description = "Imagen del extractor de PDF fijada por digest. Con valor, el host la corre en loopback y la app ofrece PDF y SHD; vacía, no cambia nada."
+  type        = string
+  default     = ""
+  nullable    = false
+  validation {
+    condition = var.extractor_image == "" || (var.app_enabled &&
+    can(regex("^${var.account_id}[.]dkr[.]ecr[.]${var.region}[.]amazonaws[.]com/medicia-${var.environment}-pdf-extractor@sha256:[0-9a-f]{64}$", var.extractor_image)))
+    error_message = "extractor_image requiere el repositorio del extractor de este entorno fijado por digest sha256, con la app activa."
+  }
+}
+
+variable "shd_endpoint_arn" {
+  description = "Punto de inferencia de SHD. Solo se usa junto con extractor_image; debe figurar en additional_endpoint_arns."
+  type        = string
+  default     = ""
+  nullable    = false
+  validation {
+    condition     = var.shd_endpoint_arn == "" || var.shd_endpoint_arn == "arn:aws:sagemaker:${var.region}:${var.account_id}:endpoint/medicia-${var.environment}-shd"
+    error_message = "shd_endpoint_arn debe ser el punto de inferencia de SHD de este entorno."
+  }
+  validation {
+    condition     = var.shd_endpoint_arn == "" || contains(var.runtime_references.additional_endpoint_arns, var.shd_endpoint_arn)
+    error_message = "shd_endpoint_arn tiene que figurar en additional_endpoint_arns: sin eso la app no puede invocarlo."
+  }
+}
+
 variable "runtime_references" {
   description = "Referencias exactas no sensibles, aprobadas también en demo_runtime del bootstrap. No inventar FEVI."
   type = object({

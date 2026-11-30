@@ -44,7 +44,7 @@ locals {
         "ecr:BatchGetImage",
         "ecr:GetDownloadUrlForLayer",
       ]
-      Resource = [local.ecr_repository_arn]
+      Resource = [local.ecr_repository_arn, local.shd_repository_arn]
     },
     {
       # AWS no permite limitar el token de autenticación de ECR a un recurso.

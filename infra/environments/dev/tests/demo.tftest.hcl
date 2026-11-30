@@ -69,8 +69,8 @@ run "disabled_by_default_preserves_existing_root" {
     error_message = "Sin configuración operacional no debe existir ninguna instancia de los módulos demo."
   }
   assert {
-    condition     = length(var.models) == 1 && !var.models["echonext-mini"].enabled && length(output.enabled_endpoint_names) == 0
-    error_message = "El catálogo existente conserva solamente EchoNext apagado."
+    condition     = length(var.models) == 2 && !var.models["echonext-mini"].enabled && !var.models["shd"].enabled && length(output.enabled_endpoint_names) == 0
+    error_message = "El catálogo conserva EchoNext y SHD, ambos apagados."
   }
   assert {
     condition     = output.app_access_key_id == "synthetic-access-id" && output.app_secret_access_key == "synthetic-access-secret" && output.user_pool_client_secret == "synthetic-client-secret" && output.region == "sa-east-1" && output.user_pool_id == "sa-east-1_SYNTHETIC" && output.studies_bucket_name == "medicia-studies-dev-896618135592"
@@ -269,3 +269,16 @@ run "active_empty_checksum" {
   variables { demo = merge(var.demo, { enabled = true, app_enabled = true, release_sha256 = "" }) }
   expect_failures = [var.demo]
 }
+
+run "con_extractor_cablea_pdf_y_shd" {
+  command   = plan
+  state_key = "extractor"
+  variables {
+    demo = merge(var.demo, { enabled = true, app_enabled = true, extractor_image = "896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor@sha256:0000000000000000000000000000000000000000000000000000000000000000" })
+  }
+  assert {
+    condition     = length(module.demo_host) == 1 && length(output.enabled_endpoint_names) == 0
+    error_message = "Con el extractor la demo se planifica y SHD sigue apagado."
+  }
+}
+

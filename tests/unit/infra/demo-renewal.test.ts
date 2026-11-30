@@ -81,7 +81,8 @@ describe("ACME renewal activation checkpoint", () => {
     expect(mocks).toContain('mock_provider "aws" {}');
     expect(mocks).toContain('run "acme_renewal_timer_wiring"');
     expect(mocks).toContain('run "acme_renewal_timer_opted_in"');
-    expect(mocks.match(/length\(aws_instance.web.user_data_base64\) < 21844/g)?.length).toBe(5);
+    // La sexta es la del arranque con el extractor de PDF (015): mismo techo.
+    expect(mocks.match(/length\(aws_instance.web.user_data_base64\) < 21844/g)?.length).toBe(6);
     expect(mocks).toContain('strcontains(local.user_data, chomp(file("${path.module}/templates/medicia-acme.timer.tftpl")))');
   });
   it("starts the existing service before enabling and starting the timer on explicit opt-in success", () => {

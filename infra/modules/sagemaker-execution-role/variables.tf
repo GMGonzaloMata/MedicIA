@@ -44,9 +44,20 @@ variable "permissions_boundary_arn" {
   }
 }
 
+variable "additional_ecr_repository_arns" {
+  type        = list(string)
+  description = "Repositorios de otros modelos de los que el rol también puede descargar."
+  default     = []
+
+  validation {
+    condition     = alltrue([for arn in var.additional_ecr_repository_arns : can(regex("^arn:aws:ecr:[a-z0-9-]+:[0-9]{12}:repository/[a-z0-9][a-z0-9/_-]*$", arn))])
+    error_message = "Cada ARN de repositorio debe ser exacto, sin comodines."
+  }
+}
+
 variable "ecr_repository_arn" {
   type        = string
-  description = "ARN del repositorio de ECR con la imagen del modelo, el único del que el rol puede descargar."
+  description = "ARN del repositorio de ECR con la imagen del modelo, del que el rol puede descargar (otros van en additional_ecr_repository_arns)."
 
   validation {
     condition     = can(regex("^arn:aws:ecr:[a-z0-9-]+:[0-9]{12}:repository/[a-z0-9][a-z0-9/_-]*$", var.ecr_repository_arn))

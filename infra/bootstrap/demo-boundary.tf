@@ -7,6 +7,8 @@ variable "demo_runtime" {
     secret_arns         = set(string)
     release_key         = string
     model_endpoint_arns = set(string)
+    # true cuando la demo corre el extractor de PDF (015): permite al host descargar su imagen.
+    pdf_extractor = optional(bool, false)
   })
   default = null
 
@@ -109,6 +111,19 @@ resource "aws_iam_policy" "demo_boundary" {
           Action   = ["sagemaker:InvokeEndpoint"]
           Resource = sort(tolist(runtime.model_endpoint_arns))
         },
-    ]]))
+        ]]), flatten([for runtime in var.demo_runtime[*] : runtime.pdf_extractor ? [
+        {
+          Sid      = "ImagenDelExtractor"
+          Effect   = "Allow"
+          Action   = ["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+          Resource = ["arn:aws:ecr:${var.region}:${var.account_id}:repository/medicia-${var.environment}-pdf-extractor"]
+        },
+        {
+          Sid      = "TokenDeEcr"
+          Effect   = "Allow"
+          Action   = ["ecr:GetAuthorizationToken"]
+          Resource = ["*"]
+        },
+    ] : []]))
   })
 }

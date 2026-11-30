@@ -68,6 +68,18 @@ systemctl enable --now medicia-nginx.service
 systemctl enable --now medicia-dns.timer
 systemctl enable amazon-ssm-agent.service medicia.service
 systemctl start amazon-ssm-agent.service medicia.service
+%{ if extractor_service != "" ~}
+# Nada de este bloque es fatal: sin extractor la app y el certificado tienen que arrancar igual.
+if timeout 180 dnf -q -y --setopt=gpgcheck=1 --setopt=install_weak_deps=False --setopt=timeout=20 --setopt=retries=2 install docker; then
+  cat <<'MEDICIA_EXTRACTOR_V1_EOF' > /etc/systemd/system/medicia-extractor.service
+${extractor_service}
+MEDICIA_EXTRACTOR_V1_EOF
+  { chmod 0644 /etc/systemd/system/medicia-extractor.service && systemctl daemon-reload && systemctl enable --now docker.service &&
+    systemctl enable medicia-extractor.service && systemctl start --no-block medicia-extractor.service; } || printf 'medicia bootstrap: extractor unavailable\n' >&3
+else
+  printf 'medicia bootstrap: extractor unavailable\n' >&3
+fi
+%{ endif ~}
 if [[ '${accept_acme_terms}' == true ]]; then
   systemctl start medicia-acme.service
   systemctl enable --now medicia-acme.timer

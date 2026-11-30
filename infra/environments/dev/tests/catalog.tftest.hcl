@@ -1,6 +1,6 @@
 # Pruebas del catálogo de modelos en el entorno dev (specs/004-infra-sagemaker-modelos/contracts/model-catalog.md).
 # Corren en modo plan con un proveedor simulado: no necesitan credenciales de AWS ni crean recursos.
-# El catálogo real tiene una sola entrada, echonext-mini, apagada. Las entradas de ejemplo solo viven en estas pruebas.
+# El catálogo real tiene dos entradas, echonext-mini y shd, apagadas. Las entradas de ejemplo solo viven en estas pruebas.
 
 mock_provider "aws" {}
 
@@ -25,8 +25,10 @@ run "echonext_mini_apagado_por_defecto" {
   command = plan
 
   assert {
-    condition     = length(module.model_endpoints.model_names) == 1 && startswith(module.model_endpoints.model_names[0], "medicia-dev-echonext-mini-")
-    error_message = "El catálogo del entorno debe tener exactamente un modelo: echonext-mini."
+    condition = length(module.model_endpoints.model_names) == 2 && alltrue([
+      for prefijo in ["medicia-dev-echonext-mini-", "medicia-dev-shd-"] : anytrue([for n in module.model_endpoints.model_names : startswith(n, prefijo)])
+    ])
+    error_message = "El catálogo del entorno debe tener exactamente dos modelos: echonext-mini y shd."
   }
 
   assert {
@@ -70,6 +72,12 @@ run "echonext_mini_encendido_crea_un_punto_de_inferencia" {
 # El repositorio de imágenes y el rol de ejecución se conectan con los mismos nombres que esperan las políticas de infra/bootstrap.
 run "repositorio_de_imagenes_conectado" {
   command = plan
+
+  assert {
+    condition = (startswith(var.models["shd"].image_uri, "${module.shd_registry.repository_url}:") &&
+    var.models["shd"].model_data_key == "shd/${var.models["shd"].model_version}/model.tar.gz" && !var.models["shd"].enabled)
+    error_message = "SHD debe salir de su repositorio, con la versión en la clave del artefacto y apagado."
+  }
 
   assert {
     condition     = module.model_registry.repository_arn == "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-echonext-mini"

@@ -56,6 +56,8 @@ export function createConfiguredPdfTraceRenderer(): PdfTraceRenderer | null {
   if (!extractionEndpoint) return null;
   return createHttpPdfTraceRenderer({
     extractionEndpoint,
-    allowLoopbackHttp: process.env.PDF_E022_LOCAL_SYNTHETIC === "1" && ["development", "test"].includes(process.env.NODE_ENV ?? ""),
+    // Desplegada, el extractor corre en el mismo servidor: se habilita aparte y solo vale para loopback.
+    allowLoopbackHttp: process.env.PDF_EXTRACTION_ALLOW_LOOPBACK === "1" ||
+      (process.env.PDF_E022_LOCAL_SYNTHETIC === "1" && ["development", "test"].includes(process.env.NODE_ENV ?? "")),
   });
 }

@@ -82,6 +82,39 @@ run "runtime_solo_referencias_exactas" {
   }
 }
 
+run "runtime_con_extractor_de_pdf" {
+  command = plan
+
+  variables {
+    demo_runtime = {
+      user_pool_arn       = "arn:aws:cognito-idp:sa-east-1:896618135592:userpool/sa-east-1_DEMO"
+      secret_arns         = ["arn:aws:secretsmanager:sa-east-1:896618135592:secret:medicia-dev-demo/app-AbCd12", "arn:aws:secretsmanager:sa-east-1:896618135592:secret:medicia-dev-demo/duckdns-EfGh34"]
+      release_key         = "releases/1.0.0/web.tar.gz"
+      model_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd"]
+      pdf_extractor       = true
+    }
+  }
+
+  assert {
+    condition = anytrue([
+      for s in jsondecode(aws_iam_policy.demo_boundary.policy).Statement :
+      s.Sid == "ImagenDelExtractor" && toset(s.Resource) == toset(["arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-pdf-extractor"])
+      && toset(s.Action) == toset(["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"])
+    ])
+    error_message = "La EC2 solo puede leer la imagen del extractor."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_policy.demo_boundary.policy).Statement :
+      !contains(s.Resource, "*")
+      || toset(s.Action) == toset(["ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel", "ssmmessages:OpenControlChannel"])
+      || toset(s.Action) == toset(["ecr:GetAuthorizationToken"])
+    ])
+    error_message = "Con el extractor, el único * que se suma es el token de ECR."
+  }
+}
+
 run "operador_demo_contenido" {
   command = plan
 
