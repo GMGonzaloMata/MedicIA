@@ -9,7 +9,7 @@
 - No ejecutar `git commit`, comandos de Prisma ni Terraform. No hacen falta migraciones.
 - No leer `.env*`. No usar datos reales de pacientes. El PDF de prueba, el paquete del modelo y las fuentes del lector no se copian al repositorio ni se versionan.
 - No imprimir ni registrar señal, mediciones, puntajes ni identidad.
-- `<ML>` es `C:\Facultad\MedicIA\medicia-ml\shd-local\` (fuera de este repositorio). `<PAQUETE>` es `C:\Users\gonza\Downloads\SHD-modelo-congelado-local\`, que no se modifica.
+- `<ML>` es `C:\Facultad\MedicIA-ml\shd-local\` (fuera de este repositorio). `<PAQUETE>` es `C:\Users\gonza\Downloads\SHD-modelo-congelado-local\`, que no se modifica.
 
 ## Phase 1: Setup
 

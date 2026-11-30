@@ -74,10 +74,10 @@ La validación y el mapeo del cuerpo, y el transporte HTTP acotado, se extraen d
 **Estado**: **verificado el 2026-11-29**. No se usan los scripts de `scripts/pdf-e022-local/`, que dependen de archivos de E022. El contexto se arma en `medicia-ml/shd-local/extractor-context/` (ignorado por git) con los archivos de `runtime/pdf-e022/`, `tests/unit/runtime/pdf-e022/test_extractor.py` en `tests/`, la carpeta `reader/` y `synthetic_waveform.py`, derivado de `reader/tests/fixtures/pdf_sintetico.py` como lo hace `prepare-source.mjs`. Las 8 pruebas del wrapper pasan y el PDF anonimizado se extrae por HTTP.
 
 ```powershell
-docker build --build-context e022base=docker-image://python:3.11-slim -t medicia-shd-extractor:local C:\Facultad\MedicIA\medicia-ml\shd-local\extractor-context
+docker build --build-context e022base=docker-image://python:3.11-slim -t medicia-shd-extractor:local C:\Facultad\MedicIA-ml\shd-local\extractor-context
 docker run -d --name medicia-shd-extractor -p 127.0.0.1:18081:8081 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 2g --cpus 2 medicia-shd-extractor:local
 # Después de la primera vez: docker start medicia-shd-extractor
-C:\Facultad\MedicIA\medicia-ml\shd-local\.venv\Scripts\python.exe -I -B C:\Facultad\MedicIA\medicia-ml\shd-local\serve.py --paquete C:\Users\gonza\Downloads\SHD-modelo-congelado-local
+C:\Facultad\MedicIA-ml\shd-local\.venv\Scripts\python.exe -I -B C:\Facultad\MedicIA-ml\shd-local\serve.py --paquete C:\Users\gonza\Downloads\SHD-modelo-congelado-local
 ```
 
 El lector no declara licencia: sus fuentes y la imagen no se publican ni se versionan.

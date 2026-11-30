@@ -6,14 +6,14 @@ Se hace sobre la demo ya desplegada (`DEPLOY-DEMO.md`). Los comandos de Terrafor
 
 - **Se reemplaza la EC2**: unos minutos sin servicio y certificado nuevo. RDS, S3, secretos e IP elástica se conservan.
 - No hay migraciones nuevas de las especificaciones 013, 014 y 015. Si la base de la demo no tiene aplicadas las anteriores, aplicalas como siempre antes.
-- Elegí el nombre del paquete nuevo (por ejemplo `demo-v2`): se usa en los pasos 4, 5 y 6.
+- Elegí el nombre del paquete nuevo (por ejemplo `demo-v4`): se usa en los pasos 4, 5 y 6.
 - Las etiquetas de ECR son inmutables: si tenés que volver a subir una imagen, usá `0.1.1` y actualizá el catálogo.
 - No cargues PDF de pacientes reales sin el plazo de conservación definido (constitución, principio VI).
 
 ```powershell
 $cuenta = "896618135592"
 $registro = "$cuenta.dkr.ecr.sa-east-1.amazonaws.com"
-$ml = "C:\Facultad\MedicIA\medicia-ml\shd-local"
+$ml = "C:\Facultad\MedicIA-ml\shd-local"
 ```
 
 ## 1. Repositorios de imágenes y rol (operador)
@@ -22,7 +22,7 @@ SageMaker exige que la imagen y el artefacto existan antes de crear el modelo, p
 
 ```powershell
 terraform -chdir=infra/environments/dev init
-terraform -chdir=infra/environments/dev plan -var-file='<base-dev.tfvars>' -var-file='<demo.tfvars>' -target=module.shd_registry -target=module.extractor_registry -target=module.sagemaker_execution_role -out='<repos.tfplan>'
+terraform -chdir=infra/environments/dev plan -var-file='<demo.tfvars>' '-target=module.shd_registry' '-target=module.extractor_registry' '-target=module.sagemaker_execution_role' -out='<repos.tfplan>'
 terraform -chdir=infra/environments/dev apply '<repos.tfplan>'
 ```
 
@@ -60,8 +60,8 @@ Igual que en `DEPLOY-DEMO.md`, pasos 1 y 2, con el nombre nuevo (anotá el SHA-2
 
 ```powershell
 New-Item -ItemType Directory -Force release-out | Out-Null
-docker run --rm --platform linux/amd64 -v "${PWD}:/src:ro" -v "${PWD}/release-out:/out" node:24-bookworm bash /src/infra/scripts/build-demo-release.sh demo-v2
-aws s3 cp release-out/demo-v2.tar.gz "s3://medicia-releases-dev-$cuenta/releases/demo-v2.tar.gz" --region sa-east-1
+docker run --rm --platform linux/amd64 -v "${PWD}:/src:ro" -v "${PWD}/release-out:/out" node:24-bookworm bash /src/infra/scripts/build-demo-release.sh demo-v4
+aws s3 cp release-out/demo-v4.tar.gz "s3://medicia-releases-dev-$cuenta/releases/demo-v4.tar.gz" --region sa-east-1
 ```
 
 ## 5. Límites de permisos (administrador)
@@ -73,7 +73,7 @@ En el tfvars privado de `bootstrap`, actualizá `demo_runtime`: sumá el punto d
 ```hcl
 demo_runtime = {
   # user_pool_arn y secret_arns: sin cambios
-  release_key = "releases/demo-v2.tar.gz"
+  release_key = "releases/demo-v4.tar.gz"
   model_endpoint_arns = [
     "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini",
     "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd",
@@ -99,7 +99,7 @@ En el tfvars privado de la demo, dentro de `demo`, cambiá `release_key` y `rele
 ```
 
 ```powershell
-terraform -chdir=infra/environments/dev plan -var-file='<base-dev.tfvars>' -var-file='<demo.tfvars>' -out='<demo.tfplan>'
+terraform -chdir=infra/environments/dev plan -var-file='<demo.tfvars>' -out='<demo.tfplan>'
 ```
 
 **Revisá el plan.** Esperado: reemplazo de la EC2 y de la asociación de la IP; cambios en la política del rol web; un modelo y una configuración de punto de inferencia nuevos para `shd`; **ningún punto de inferencia**. Rechazalo si borra o reemplaza RDS, Cognito o buckets.
@@ -117,10 +117,10 @@ terraform -chdir=infra/environments/dev apply '<demo.tfplan>'
 
 ## 8. Encender y apagar SHD
 
-En `infra/environments/dev/variables.tf`, entrada `shd`, poné `enabled = true` y aplicá **siempre con los dos tfvars** (sin el de la demo, el plan propone destruirla):
+En `infra/environments/dev/variables.tf`, entrada `shd`, poné `enabled = true` y aplicá **siempre con el tfvars de la demo** (sin él, el plan propone destruirla):
 
 ```powershell
-terraform -chdir=infra/environments/dev plan -var-file='<base-dev.tfvars>' -var-file='<demo.tfvars>' -out='<shd.tfplan>'
+terraform -chdir=infra/environments/dev plan -var-file='<demo.tfvars>' -out='<shd.tfplan>'
 terraform -chdir=infra/environments/dev apply '<shd.tfplan>'
 ```
 

@@ -30,7 +30,7 @@ echo "==> Copiando fuentes (sin .env, .git, node_modules ni artefactos locales)"
 tar -C "$SRC" -cf - \
   --exclude=./node_modules --exclude=./.next --exclude=./generated --exclude='./.env*' --exclude=./.git \
   --exclude=./coverage --exclude=./test-results --exclude=./release-out --exclude=./.claude --exclude=./.agents \
-  --exclude=./tsconfig.tsbuildinfo . | tar -C "$APP" -xf -
+  --exclude=./tsconfig.tsbuildinfo --exclude=.terraform . | tar -C "$APP" -xf -
 cd "$APP"
 
 export NEXT_TELEMETRY_DISABLED=1
