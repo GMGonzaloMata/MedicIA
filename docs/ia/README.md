@@ -1,10 +1,10 @@
-# Transcripciones de las sesiones con asistentes de IA
+# Registro de las sesiones con asistentes de IA
 
-Esta carpeta reúne las sesiones de Claude Code y Codex que se conservan del desarrollo de MedicIA. Acompaña la declaración de uso de IA del informe final del PIF.
+Esta carpeta reúne transcripciones de Claude Code y Codex y resúmenes de sesiones sobre el desarrollo y la investigación de MedicIA. Acompaña la declaración de uso de IA del informe final del PIF.
 
 ## Qué contiene cada archivo
 
-Cada archivo es una sesión. El nombre indica la fecha de inicio, la herramienta y un identificador corto de la sesión.
+Cada archivo corresponde a una sesión. El nombre indica la fecha, la herramienta o tipo de asistencia y un identificador corto. En las transcripciones:
 
 - Se conservan los pedidos del usuario y las respuestas del asistente.
 - De cada herramienta que usó el asistente (leer o editar un archivo, ejecutar un comando) queda solo una línea con su nombre. Su salida no se incluye.
@@ -24,7 +24,7 @@ Los nombres de clínicas, médicos y pacientes que aparecen son datos ficticios 
 
 ## Alcance
 
-- Solo están las sesiones que se conservan en el equipo de uno de los autores. No están las sesiones anteriores, ni las del otro autor.
+- Las transcripciones corresponden a las sesiones conservadas por Gonzalo Mata. Los resúmenes de Luciano Aquino se basan en conversaciones recuperadas y registros técnicos del proyecto.
 - Cuando una sesión se retomó varias veces, se publica solo la versión más completa.
 - Se excluyó una sesión en la que se mostraron variables de entorno en la consola. El incidente está registrado en `odd/tasks/global-quality.md` (L17 y L20).
 - Las conversaciones con ChatGPT se conservan en la carpeta del proyecto en ChatGPT, enlazada en el informe.
@@ -45,3 +45,13 @@ Los nombres de clínicas, médicos y pacientes que aparecen son datos ficticios 
 | 2026-11-26_claude-code_d44e49ed.md | Claude Code | Costos de AWS (otra rama de la sesión) |
 | 2026-11-29_claude-code_ab50aab5.md | Claude Code | Integración de PDF y SHD |
 | 2026-12-14_claude-code_5b36de8a.md | Claude Code | Revisión de ramas |
+
+## Resúmenes de Luciano Aquino
+
+Cada resumen describe el pedido, la asistencia, las decisiones del autor y la evidencia de comprobación. Se excluyen datos de pacientes, credenciales, rutas personales y salidas de herramientas.
+
+| Archivo | Herramienta | Tema |
+|---|---|---|
+| [2026-10-21_asistente-codigo_aquino-anonimizacion.md](2026-10-21_asistente-codigo_aquino-anonimizacion.md) | Asistente de código | Carga individual de PDF en el proceso de anonimización |
+| [2026-11-20_chatgpt_aquino-fevi.md](2026-11-20_chatgpt_aquino-fevi.md) | ChatGPT | FEVI, ECGFounder e interpretación de E022 |
+| [2026-11-21_chatgpt_aquino-cardiopatia-estructural.md](2026-11-21_chatgpt_aquino-cardiopatia-estructural.md) | ChatGPT | Modelo propio, comparación y seguimiento con MLflow |
