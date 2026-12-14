@@ -4,7 +4,7 @@
 export const STUDY_MESSAGES = {
   uploadUnavailable: "No pudimos guardar el estudio. Probá de nuevo en unos minutos.",
   pdfFileHint: "Un PDF Mortara compatible de hasta 2 MB (2.097.152 bytes). No se admiten PDFs escaneados ni de otros fabricantes.",
-  pdfNotEnabled: "Al guardar el PDF, se abrirá el estudio. Desde allí podés solicitar el análisis con E022.",
+  pdfNotEnabled: "Al guardar el PDF, se abrirá el estudio. Desde allí podés solicitar el análisis integrado.",
   pdfMultiple: "Elegí un solo PDF por vez.",
   pdfExtension: "Elegí un archivo con extensión .pdf. El contenido se valida en el servidor.",
   pdfRemoved: "PDF quitado. Elegí otro archivo para subir.",

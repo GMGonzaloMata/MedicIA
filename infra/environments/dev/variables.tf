@@ -13,6 +13,7 @@ variable "demo" {
     release_key               = optional(string, "")
     release_sha256            = optional(string, "")
     accept_acme_terms         = optional(bool, false)
+    extractor_image           = optional(string, "")
   })
   default  = {}
   nullable = false
@@ -94,6 +95,17 @@ variable "models" {
   description = "Catálogo de modelos: nombre corto a entrada."
 
   default = {
+    # SHD (015): puntaje de posible cardiopatía estructural a partir de la señal de un PDF y seis variables. Modelo de
+    # investigación: apoyo clínico, nunca diagnóstico. Nace apagado, como el resto. La imagen y el artefacto salen de
+    # medicia-ml (carpeta shd-local). Guía: infra/DEPLOY-PDF-SHD.md.
+    shd = {
+      image_uri      = "896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-shd:0.1.0"
+      model_data_key = "shd/0.1.0/model.tar.gz"
+      model_version  = "0.1.0"
+      instance_type  = "ml.t2.medium"
+      enabled        = false
+    }
+
     # EchoNext-Mini (005): 12 probabilidades de posibles hallazgos de cardiopatía estructural a partir de un ECG de
     # 12 derivaciones. Modelo de investigación: apoyo clínico, nunca diagnóstico. Nace apagado: enabled = true crea
     # el punto de inferencia, que cobra por hora (ml.t2.medium: 0,089 USD por hora en sa-east-1). Apagarlo es volver

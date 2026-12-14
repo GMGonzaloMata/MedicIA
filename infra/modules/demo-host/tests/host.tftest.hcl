@@ -440,3 +440,72 @@ run "acme_renewal_timer_opted_in" {
     error_message = "Timer solo tras start exitoso optado; conservar compresión y límite también con contacto sintético."
   }
 }
+
+run "sin_extractor_nada_cambia" {
+  command = plan
+  assert {
+    condition     = !strcontains(local.user_data, "docker") && !strcontains(local.user_data, "medicia-extractor")
+    error_message = "Sin extractor_image el arranque no instala Docker."
+  }
+  assert {
+    condition     = !strcontains(aws_iam_role_policy.runtime.policy, "ecr:") && length(local.pdf_environment) == 0
+    error_message = "Sin extractor_image no hay permisos de ECR ni variables de PDF."
+  }
+}
+
+run "con_extractor_en_loopback_y_shd" {
+  command = plan
+  variables {
+    app_enabled      = true
+    extractor_image  = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    shd_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd"
+    runtime_references = {
+      user_pool_arn            = "arn:aws:cognito-idp:sa-east-1:123456789012:userpool/sa-east-1_SYNTHETIC"
+      cognito_client_id        = "syntheticclient"
+      studies_bucket_name      = "medicia-studies-dev-123456789012"
+      echonext_endpoint_arn    = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-echonext-mini"
+      additional_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd"]
+    }
+  }
+  assert {
+    condition = (anytrue([for s in jsondecode(aws_iam_role_policy.runtime.policy).Statement :
+      s.Sid == "ImagenDelExtractor" && toset(s.Resource) == toset(["arn:aws:ecr:sa-east-1:123456789012:repository/medicia-dev-pdf-extractor"])]) &&
+      anytrue([for s in jsondecode(aws_iam_role_policy.runtime.policy).Statement :
+    s.Sid == "InferenciaExacta" && contains(s.Resource, "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd")]))
+    error_message = "El host solo descarga la imagen del extractor e invoca SHD."
+  }
+  assert {
+    condition = (strcontains(local.extractor_service, "--user 65534:65534") && strcontains(local.extractor_service, "-j DROP") &&
+    strcontains(local.extractor_service, "StartLimitIntervalSec=0"))
+    error_message = "El extractor corre sin root, sin salida a la red y reintenta siempre."
+  }
+  assert {
+    condition = (strcontains(local.user_data, "medicia bootstrap: extractor unavailable") &&
+    strcontains(local.user_data, "if timeout 180 dnf"))
+    error_message = "La instalación del extractor no puede cortar el arranque."
+  }
+  assert {
+    condition = (strcontains(local.extractor_service, "-p 127.0.0.1:8081:8081") && strcontains(local.extractor_service, "--read-only") &&
+    strcontains(local.extractor_service, "--cap-drop ALL") && strcontains(local.extractor_service, "--log-driver none"))
+    error_message = "El extractor debe publicarse solo en loopback, sin privilegios, de solo lectura y sin registros."
+  }
+  assert {
+    condition = (local.pdf_environment.PDF_EXTRACTION_ENDPOINT == "http://127.0.0.1:8081/extract" &&
+    local.pdf_environment.PDF_EXTRACTION_ALLOW_LOOPBACK == "1" && local.pdf_environment.SHD_SAGEMAKER_ENDPOINT_NAME == "medicia-dev-shd")
+    error_message = "La app debe recibir la dirección local del extractor y el nombre del punto de SHD."
+  }
+  assert {
+    condition     = length(aws_instance.web.user_data_base64) < 21844
+    error_message = "El arranque con extractor excede los 16 KiB de EC2."
+  }
+}
+
+run "imagen_sin_digest_rechazada" {
+  command = plan
+  variables {
+    app_enabled     = true
+    extractor_image = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor:latest"
+  }
+  expect_failures = [var.extractor_image]
+}
+

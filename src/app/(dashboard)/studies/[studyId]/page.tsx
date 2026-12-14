@@ -11,8 +11,8 @@ import { requireClinicContext } from "../../../_lib/access";
 import { ClinicalIcon } from "../../_components/clinical-icon";
 import { toStudyActor } from "../../../_lib/study-actor";
 import { AnalysisSection } from "../../_studies/_components/analysis/analysis-section";
-import { IntegratedAnalysisSection } from "../../_studies/_components/analysis/integrated-analysis-section";
-import { PdfStudyViewer } from "../../_studies/_components/viewer/pdf-study-viewer";
+import { PdfAnalysisSection } from "../../_studies/_components/analysis/pdf-analysis-section";
+import { PdfTraceSection } from "../../_studies/_components/viewer/pdf-trace-section";
 import { StudyViewer } from "../../_studies/_components/viewer/study-viewer";
 import { StudyNoAccess, WaveformUnavailable } from "../../_studies/_components/viewer/viewer-states";
 import { WaveformSummary } from "../../_studies/_components/viewer/waveform-summary";
@@ -96,10 +96,19 @@ async function StudyContent({
   // Consultar el panel nunca solicita un análisis: solo el botón explícito lo hace.
   const isPdf = result.status === "PDF_READY" || result.status === "PDF_UNAVAILABLE";
   const analysis = isPdf ? (
-    <IntegratedAnalysisSection
-      studyId={parsedId.data}
-      analysisId={requestedAnalysis.success ? requestedAnalysis.data : undefined}
-    />
+    <Suspense
+      fallback={
+        <p role="status" className="text-muted">
+          {ANALYSIS_MESSAGES.loading}
+        </p>
+      }
+    >
+      <PdfAnalysisSection
+        actor={actor}
+        studyId={parsedId.data}
+        analysisId={requestedAnalysis.success ? requestedAnalysis.data : undefined}
+      />
+    </Suspense>
   ) : (
     // Se muestra siempre que el estudio sea accesible, incluso con la onda no disponible. Tiene su propio
     // `Suspense`: el visor no espera al análisis.
@@ -167,7 +176,15 @@ async function StudyContent({
               Señal del electrocardiograma
             </h2>
             {result.status === "PDF_READY" ? (
-              <PdfStudyViewer leads={result.leads} />
+              <Suspense
+                fallback={
+                  <p role="status" className="text-sm text-muted">
+                    Cargando el trazado…
+                  </p>
+                }
+              >
+                <PdfTraceSection actor={actor} studyId={parsedId.data} />
+              </Suspense>
             ) : (
               <>
                 <StudyViewer leads={result.leads} />

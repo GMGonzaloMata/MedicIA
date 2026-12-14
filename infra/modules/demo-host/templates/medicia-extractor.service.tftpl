@@ -1,0 +1,30 @@
+[Unit]
+Description=MedicIA extractor de PDF (solo loopback)
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service
+# Sin límite de reintentos: una caída de ECR o de la red no deja el servicio apagado para siempre.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# La credencial temporal de ECR queda en memoria y desaparece al detener el servicio.
+RuntimeDirectory=medicia-extractor
+RuntimeDirectoryMode=0700
+Environment=DOCKER_CONFIG=/run/medicia-extractor
+# Con la imagen ya descargada (fijada por digest) un fallo de ECR no impide arrancar.
+ExecStartPre=-/bin/bash -c 'set -o pipefail; aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${registry}'
+ExecStartPre=-/usr/bin/docker rm -f medicia-extractor
+ExecStartPre=-/usr/bin/docker pull ${image}
+# El contenedor recibe estudios de pacientes: no puede iniciar conexiones hacia afuera. Si la regla falla, no arranca.
+ExecStartPre=/bin/sh -c 'iptables -C DOCKER-USER -i docker0 ! -o docker0 -m conntrack --ctstate NEW -j DROP 2>/dev/null || iptables -I DOCKER-USER -i docker0 ! -o docker0 -m conntrack --ctstate NEW -j DROP'
+# Publicado solo en loopback, sin privilegios, de solo lectura y sin registros: procesa estudios de pacientes.
+ExecStart=/usr/bin/docker run --rm --name medicia-extractor -p 127.0.0.1:8081:8081 --user 65534:65534 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 100 --log-driver none ${image}
+ExecStop=/usr/bin/docker stop medicia-extractor
+Restart=always
+RestartSec=10
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

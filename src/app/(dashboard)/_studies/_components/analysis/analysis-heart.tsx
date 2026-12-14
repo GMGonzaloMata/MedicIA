@@ -6,13 +6,6 @@ import type { ReactNode } from "react";
 // apenas y laten, así se ve con volumen. No depende del valor: la forma, el color y el movimiento son siempre los
 // mismos. Con «reducir movimiento» queda quieta.
 
-const BODY_GRADIENT = "heart-body-gradient";
-const GLOSS_GRADIENT = "heart-gloss-gradient";
-const TRUNK_FADE = "heart-trunk-fade";
-const TRUNK_MASK = "heart-trunk-mask";
-const BODY_CLIP = "heart-body-clip";
-const SOFT_FILTER = "heart-soft-filter";
-
 const primary = { stopColor: "var(--primary)" };
 const light = { stopColor: "white" };
 
@@ -89,7 +82,15 @@ function Layer({ depth, children }: { depth: Depth; children: ReactNode }) {
   );
 }
 
-export function AnalysisHeart() {
+export function AnalysisHeart({ idPrefix }: { idPrefix: string }) {
+  // Los ids de SVG son globales en la página y puede haber más de un corazón.
+  const BODY_GRADIENT = `${idPrefix}-heart-body-gradient`;
+  const GLOSS_GRADIENT = `${idPrefix}-heart-gloss-gradient`;
+  const TRUNK_FADE = `${idPrefix}-heart-trunk-fade`;
+  const TRUNK_MASK = `${idPrefix}-heart-trunk-mask`;
+  const BODY_CLIP = `${idPrefix}-heart-body-clip`;
+  const SOFT_FILTER = `${idPrefix}-heart-soft-filter`;
+
   return (
     <div aria-hidden="true" className="relative h-58 w-48 shrink-0 [perspective:800px] @min-[33rem]:h-68 @min-[33rem]:w-56">
       <div className="absolute inset-8 animate-heart-glow rounded-full bg-primary/30 blur-2xl motion-reduce:animate-none" />

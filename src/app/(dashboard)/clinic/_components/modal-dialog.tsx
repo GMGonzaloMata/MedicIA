@@ -27,14 +27,18 @@ export function ModalDialog({
   triggerDescribedBy,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const openRequested = useRef(false);
   const [openCount, setOpenCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
 
-  // Se abre después de montar el contenido nuevo, para que el foco caiga en su primer campo.
+  // Se abre después de montar el contenido nuevo, para que el foco caiga en su primer campo. Cada clic se atiende
+  // una sola vez: al volver a mostrar una página oculta, React ejecuta otra vez los efectos y sin esta marca el
+  // diálogo se reabría vacío, dejando solo su fondo.
   useEffect(() => {
-    if (openCount > 0) {
+    if (openRequested.current) {
+      openRequested.current = false;
       dialogRef.current?.showModal();
     }
   }, [openCount]);
@@ -55,6 +59,7 @@ export function ModalDialog({
         aria-haspopup="dialog"
         aria-describedby={triggerDescribedBy}
         onClick={() => {
+          openRequested.current = true;
           setIsOpen(true);
           setOpenCount((count) => count + 1);
         }}

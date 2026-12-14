@@ -27,6 +27,7 @@ locals {
   # Repositorio de imágenes de EchoNext-Mini (lo crea infra/modules/model-registry). El nombre debe coincidir con el
   # del módulo. El patrón cubre los repositorios de los modelos futuros del entorno.
   ecr_repository_arn         = "arn:aws:ecr:${var.region}:${var.account_id}:repository/medicia-${var.environment}-echonext-mini"
+  shd_repository_arn         = "arn:aws:ecr:${var.region}:${var.account_id}:repository/medicia-${var.environment}-shd"
   ecr_repository_arn_pattern = "arn:aws:ecr:${var.region}:${var.account_id}:repository/medicia-${var.environment}-*"
 
   # Recursos de SageMaker del entorno (modelos, configuraciones y puntos de inferencia).

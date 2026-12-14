@@ -44,6 +44,29 @@ describe("diálogos modales al ocultarse la página", () => {
     expect(container.querySelector("dialog")?.hasAttribute("open")).toBe(false);
   });
 
+  it("no se reabre vacío al volver a la página, y se puede abrir de nuevo", () => {
+    const modal = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <ModalDialog triggerLabel="Cargar estudio" title="Cargar estudio" description="Elegí el archivo.">
+          <p>Formulario</p>
+        </ModalDialog>
+      </Activity>
+    );
+    const { container, rerender } = render(modal("visible"));
+    fireEvent.click(screen.getByRole("button", { name: "Cargar estudio" }));
+    rerender(modal("hidden"));
+
+    // React vuelve a ejecutar los efectos al mostrar la página: no deben reabrir el diálogo.
+    rerender(modal("visible"));
+
+    expect(container.querySelector("dialog")?.hasAttribute("open")).toBe(false);
+    expect(showModal).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Cargar estudio" }));
+    expect(container.querySelector("dialog")?.hasAttribute("open")).toBe(true);
+    expect(screen.getByText("Formulario")).toBeTruthy();
+  });
+
   it("«Eliminar estudio» se cierra cuando la página queda oculta", () => {
     const dialog = (mode: "visible" | "hidden") => (
       <Activity mode={mode}>

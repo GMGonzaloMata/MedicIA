@@ -16,9 +16,13 @@ export type RawEcgExtraction = Readonly<{
     Readonly<{ value: number | null; unit: string }>> & { sex: "female" | "male" | null }>;
 }>;
 
-export type RawEcgCapabilities = Readonly<Record<IntegratedAnalysisComponent,
+type RawEcgCapability =
   | Readonly<{ status: "AVAILABLE"; preprocessingReference: string }>
-  | Readonly<{ status: "NOT_AVAILABLE"; reason: string }>>>;
+  | Readonly<{ status: "NOT_AVAILABLE"; reason: string }>;
+
+export type RawEcgCapabilities = Readonly<
+  Record<Exclude<IntegratedAnalysisComponent, "shd">, RawEcgCapability> & { shd?: RawEcgCapability }
+>;
 
 export interface RawEcgInference {
   // Disponibilidad verificada por configuración de servidor, nunca inferida por la presencia del PDF.

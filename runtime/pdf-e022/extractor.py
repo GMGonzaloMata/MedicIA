@@ -22,6 +22,14 @@ LEADS = ('I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V
 MAX_PDF = 2 * 1024 * 1024
 MAX_REQUEST = 3 * 1024 * 1024
 MAX_RESPONSE = 4 * 1024 * 1024
+TRACE_CONTRACT = 'mortara-trace.v1'
+# Marco de la cuadrícula impresa: color de la grilla y al menos un cuarto de la página.
+GRID_COLOR = (1.0, 0.5, 0.5)
+MIN_GRID_SHARE = 0.25
+TRACE_ZOOM = 2.5
+# Lo único que puede dibujar la página: líneas, rellenos y texto. Cualquier imagen (también las incrustadas en el
+# contenido) o sombreado queda afuera.
+DRAWABLE = frozenset(('fill-path', 'stroke-path', 'fill-text', 'stroke-text', 'ignore-text'))
 pymupdf.TOOLS.mupdf_display_errors(False)
 pymupdf.TOOLS.mupdf_display_warnings(False)
 
@@ -119,6 +127,46 @@ def extract(data):
             'qt_corrected': measure(content.qt_qtc, 'ms', qtc=True)}}
 
 
+def trace_frame(page):
+    frames = [d['rect'] for d in page.get_drawings()
+              if d.get('color') and len(d['color']) == 3
+              and all(abs(a - b) < 0.02 for a, b in zip(d['color'], GRID_COLOR))
+              and d['rect'].get_area() >= MIN_GRID_SHARE * page.rect.get_area()]
+    if len(frames) != 1:
+        raise Rejected('PDF_UNSUPPORTED')
+    return pymupdf.Rect(frames[0])
+
+
+def render_trace(data):
+    """PNG de la zona de la cuadrícula. Ante cualquier duda sobre lo que contiene, no hay imagen."""
+    if not isinstance(data, bytes) or not 0 < len(data) <= MAX_PDF or not data.startswith(b'%PDF-'):
+        raise Rejected('PDF_INVALID')
+    try:
+        with pymupdf.open(stream=data, filetype='pdf') as doc:
+            if doc.needs_pass:
+                raise Rejected('PDF_PROTECTED')
+            if doc.page_count != 1:
+                raise Rejected('PDF_UNSUPPORTED')
+            page = doc[0]
+            # Contenido que no se puede inspeccionar palabra por palabra.
+            if (page.get_images() or page.get_xobjects() or list(page.annots()) or list(page.widgets())
+                    or any(kind not in DRAWABLE for kind, *_ in page.get_bboxlog())):
+                raise Rejected('PDF_UNSUPPORTED')
+            frame = trace_frame(page)
+            # Lista positiva: dentro del recorte solo puede haber nombres de derivación, y tienen que estar todos.
+            inside = [word[4] for word in page.get_text('words') if pymupdf.Rect(word[:4]).intersects(frame)]
+            if set(inside) != set(LEADS):
+                raise Rejected('PDF_UNSUPPORTED')
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(TRACE_ZOOM, TRACE_ZOOM),
+                                     clip=frame * page.rotation_matrix, alpha=False)
+            png = pixmap.tobytes('png')
+    except Rejected:
+        raise
+    except Exception:
+        raise Rejected('PDF_INVALID') from None
+    return {'contract': TRACE_CONTRACT, 'pngBase64': base64.b64encode(png).decode('ascii')}
+
+
 class Server(HTTPServer):
     def handle_error(self, request, client_address):
         pass  # Nunca traceback con datos externos.
@@ -146,7 +194,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.connection.settimeout(10)
-        if self.path != '/extract':
+        if self.path not in ('/extract', '/render'):
             self.respond(404, {'error': 'not_found'})
             return
         length = self.headers.get('Content-Length', '')
@@ -161,7 +209,8 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw) != int(length):
                 raise Rejected('PDF_INVALID')
             signal.alarm(15)
-            result = extract(decode_request(raw))
+            operation = extract if self.path == '/extract' else render_trace
+            result = operation(decode_request(raw))
             self.respond(200, result)
         except Rejected as error:
             self.respond(422, {'contract': CONTRACT, 'error': {'code': str(error)}})
