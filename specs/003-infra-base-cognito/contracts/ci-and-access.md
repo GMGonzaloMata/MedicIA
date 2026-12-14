@@ -35,7 +35,7 @@ Si cualquier paso falla, la propuesta no puede incorporarse (historia 4, escenar
 - **Pasos:**
   1. Asumir el rol de plan con `aws-actions/configure-aws-credentials`, usando la variable del repositorio `INFRA_PLAN_ROLE_ARN` y la región `sa-east-1`.
   2. Mostrar el valor del `sub` de la sesión (primera ejecución, para confirmar R10).
-  3. `terraform init` y `terraform plan -lock=false -input=false` en `environments/dev`.
+  3. `terraform init` y `terraform plan -lock=false -input=false` en `environments/dev`, con `-target` sobre cada módulo y recurso de la raíz salvo los módulos `demo_*`. La lista se arma desde el código. La demo queda fuera porque su configuración vive en el tfvars privado del responsable: sin ella el plan propone destruirla y choca con `prevent_destroy`. Sus cambios los revisa el responsable con el plan local antes de cada `apply`.
   4. Volcar el plan al resumen del trabajo (`GITHUB_STEP_SUMMARY`). Los valores sensibles salen enmascarados.
 - **Qué no hace:** no guarda el plan como archivo, no comenta la propuesta y no tiene ningún paso de `apply`.
 - **Dependencia:** corre después de `static`.

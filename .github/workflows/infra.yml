@@ -326,10 +326,25 @@ jobs:
         run: terraform -chdir=infra/environments/dev init -input=false
 
       # Sin bloqueo: el plan solo lee y no debe competir con quien aplica. El rol no podría escribir el bloqueo.
+      # La demo (módulos demo_*) queda fuera: su configuración vive en el tfvars privado del responsable, que el CI no
+      # tiene, y sin ella el plan propone destruirla y choca con prevent_destroy. Sus cambios se revisan con el plan
+      # local antes de cada apply. La lista de objetivos se arma desde el código, así un módulo nuevo entra solo.
       - name: Plan
         run: |
           set -o pipefail
-          terraform -chdir=infra/environments/dev plan -lock=false -input=false -no-color | tee "$RUNNER_TEMP/plan.txt"
+          targets=()
+          while read -r tipo nombre; do
+            case "$tipo" in
+              module) [[ "$nombre" == demo_* ]] || targets+=("-target=module.$nombre") ;;
+              resource) targets+=("-target=$nombre") ;;
+            esac
+          done < <(sed -nE 's/^module "([a-z0-9_]+)".*/module \1/p; s/^resource "([a-z0-9_]+)" "([a-z0-9_]+)".*/resource \1.\2/p' infra/environments/dev/*.tf)
+          if [ "${#targets[@]}" -eq 0 ]; then
+            echo "::error::No se encontró ningún módulo ni recurso para planificar en infra/environments/dev."
+            exit 1
+          fi
+          printf 'Objetivos del plan: %s\n' "${targets[*]}"
+          terraform -chdir=infra/environments/dev plan -lock=false -input=false -no-color "${targets[@]}" | tee "$RUNNER_TEMP/plan.txt"
 
       - name: Volcar el plan al resumen
         if: always()
