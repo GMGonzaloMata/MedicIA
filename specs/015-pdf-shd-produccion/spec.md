@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: En curso: 6 tareas abiertas en tasks.md
 
 **Feature Directory**: `specs/015-pdf-shd-produccion`
 

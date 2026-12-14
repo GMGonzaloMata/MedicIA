@@ -6,7 +6,7 @@
 
 **Created**: 2026-11-25
 
-**Status**: Draft
+**Status**: En curso: 2 tareas abiertas en tasks.md
 
 **Input**: Integrar el modelo SHD (fusión de ECG y seis variables de cabecera; posible cardiopatía estructural moderada o mayor) como nuevo análisis de MedicIA. Primera etapa solo en el entorno local de desarrollo, sin cambios en producción ni en SageMaker. SHD analiza los estudios cargados como PDF, dentro del análisis integrado existente. EchoNext-Mini sigue sin cambios con el formato `ecg1`. Los resultados son posibles hallazgos de apoyo clínico, nunca diagnósticos.
 

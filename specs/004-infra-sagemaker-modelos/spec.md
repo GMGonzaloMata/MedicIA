@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-09
 
-**Status**: Draft
+**Status**: En curso: 3 tareas abiertas en tasks.md
 
 **Input**: User description: "Infraestructura base de SageMaker como código (carpeta `infra/` de este repositorio), segunda entrega de infraestructura después de la 003. Que el responsable del proyecto pueda crear, de forma reproducible y revisable, en el entorno de desarrollo de AWS (cuenta 896618135592, región sa-east-1), la base sobre la que más adelante se desplegarán los modelos de inferencia de ECG, sin desplegar ningún modelo todavía: (1) un bucket privado y cifrado para los artefactos de los modelos, (2) el rol de ejecución de SageMaker con el mínimo permiso para leer esos artefactos y escribir sus registros, con su propio límite de permisos, y (3) una estructura del código en `infra/` pensada para sumar después un modelo y su punto de inferencia como una entrada nueva, sin rehacer lo anterior. El costo es un requisito central: todo punto de inferencia futuro nace apagado por defecto, se enciende y se apaga con un solo cambio revisable sin perder el resto de la infraestructura, y su costo por hora queda documentado antes de aplicar. Quedan fuera: desplegar cualquier modelo o punto de inferencia, probar la inferencia, la integración con la aplicación, el S3 de estudios de pacientes, RDS, EC2, el entorno de producción, SES y el dominio."
 

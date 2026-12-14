@@ -2,6 +2,7 @@
 
 **Rama de trabajo**: `integration/pdf-ecg-rebrand` (sin cambiar de rama)
 **Creada**: 2026-11-18
+**Estado**: En curso: 1 tarea abierta en tasks.md
 **Origen**: [ODD, S4 y T3](../../odd/tasks/clinical-dashboard-refresh.md). Inicio tiene que informar al médico antes que ofrecerle navegación.
 
 ## Escenarios de uso y pruebas

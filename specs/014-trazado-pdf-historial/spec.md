@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: En curso: 1 tarea abierta en tasks.md
 
 **Feature Directory**: `specs/014-trazado-pdf-historial`
 

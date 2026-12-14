@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-09
 
-**Status**: Draft
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Input**: User description: "Ingreso y sesión: que una persona pueda crear una cuenta con correo verificado, iniciar y cerrar sesión, recuperar su contraseña, y elegir la clínica activa entre aquellas a las que pertenece (como personal o como paciente vinculado). Una cuenta sin ninguna clínica ve un estado vacío indicando que necesita una invitación. Cada solicitud posterior debe poder identificar quién es la persona y en qué clínica trabaja, revalidando en el servidor que la pertenencia siga vigente (clínica activa, membresía activa, paciente vinculado). Quedan fuera: invitaciones y vinculación, gestión de clínicas y usuarios, carga de estudios y análisis."
 

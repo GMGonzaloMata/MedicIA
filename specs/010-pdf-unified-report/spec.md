@@ -6,7 +6,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: Clarified — decisiones de producto cerradas; listo para planificación con una dependencia técnica explícita de la preparación de EchoNext desde PDF, sin afirmar funcionamiento.
+**Status**: En curso: 21 tareas abiertas en tasks.md
 
 **Input**: Pedido original en [ODD, S1–S13](../../odd/tasks/pdf-unified-report.md#specs). Decisión de alcance: «hagamos informe unificado primero». La entrada habitual será un PDF Mortara compatible, no un archivo preparado por la persona. EchoNext-Mini y E022 son modelos independientes; se unifica la lectura del informe, no sus puntuaciones.
 

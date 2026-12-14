@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-10
 
-**Status**: Draft
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Input**: User description: "Visor de la onda de un estudio de ECG (funcionalidad 007): permitir ver la onda de un estudio de electrocardiograma ya guardado por la funcionalidad 006, con las 12 derivaciones durante 10 segundos, de forma clara y legible en escritorio, tablet y móvil. Es el paso previo al análisis con el modelo (008)."
 

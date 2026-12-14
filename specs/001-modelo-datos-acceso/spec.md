@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-09
 
-**Status**: Draft
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Input**: User description: "Modelado de datos de acceso multi-clínica: definir las entidades Clínica (Tenant), Usuario, Membresía de personal, Paciente y Asignación médico–paciente, sus relaciones, estados y las reglas que la base de datos debe garantizar (aislamiento entre clínicas, unicidades, integridad). Solo modelado de datos; los flujos de ingreso, invitaciones, pantallas y auditoría quedan para funcionalidades posteriores."
 

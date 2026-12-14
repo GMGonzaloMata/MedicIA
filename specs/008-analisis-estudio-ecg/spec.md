@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-10
 
-**Status**: Draft
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Input**: User description: "Análisis de un estudio de ECG con EchoNext-Mini (funcionalidad 008): permitir que, desde un estudio de ECG ya guardado y visible (006 y 007), una persona con acceso solicite un análisis con el modelo EchoNext-Mini (005) y vea el resultado: 12 probabilidades de posibles hallazgos de cardiopatía estructural, presentadas como apoyo clínico y nunca como diagnóstico."
 
