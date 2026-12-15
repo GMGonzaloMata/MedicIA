@@ -17,5 +17,5 @@
 - [X] T010 [Responsable] Crear los repositorios y el rol (`environments/dev`)
 - [X] T011 [Responsable] Construir y subir las dos imágenes y `model.tar.gz`
 - [X] T012 [Responsable] Construir el release de la app, subirlo y aplicar el plan del host
-- [X] T013 [Responsable] Definir el plazo de conservación. Cerrada para la demo: solo usa datos sintéticos. El plazo se define antes de operar con pacientes reales (principio VI).
+- [X] T013 [Responsable] Definir el plazo de conservación. Cerrada para la demo: solo usa datos sintéticos o anonimizados. El plazo se define antes de operar con pacientes reales (principio VI).
 - [X] T014 [Responsable] Encender SHD, probar con el PDF y apagar
