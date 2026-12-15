@@ -10,6 +10,7 @@ MedicIA es el producto del Proyecto Integrador Final de Ingeniería en Sistemas 
 - Carga y consulta de ECG digitales (`.npz`, guardados en el formato propio `ecg1`) y de ECG en PDF compatibles, con rechazo de los archivos no admitidos (006 y 010).
 - Visualización del trazado del estudio autorizado (007 y 014).
 - Solicitud de un análisis y consulta del informe integrado y del historial del estudio (008, 010 y 014).
+- Resultado con un corazón 3D y tres flechas, una por variable, cada una apuntando a su valor: con un `.npz`, las de EchoNext-Mini (cardiopatía estructural, FEVI ≤ 45 % y pared ≥ 13 mm); con un PDF, las de SHD, E022 y HVI. Un modelo que no devolvió resultado figura como «No disponible» y no se inventa su valor (016, 017 y 018).
 
 ### Modelos
 
@@ -18,9 +19,9 @@ El informe integrado reúne, sin combinarlos, los aportes disponibles de cada mo
 | Modelo | Qué estima | Dónde corre |
 |---|---|---|
 | EchoNext-Mini | Probabilidades de posibles hallazgos de cardiopatía estructural (doce salidas), sobre estudios `ecg1` | Punto de inferencia de Amazon SageMaker (apagado por defecto) |
-| E022 | Indicador experimental de fracción de eyección del ventrículo izquierdo (FEVI) reducida | Servicio HTTP aparte o, en la demostración, SageMaker (todavía sin probar en AWS) |
+| E022 | Indicador experimental de fracción de eyección del ventrículo izquierdo (FEVI) reducida | Servicio HTTP aparte o, en la demostración, SageMaker (probado en la demostración con PDF) |
 | SHD | Puntaje de investigación de cardiopatía estructural moderada o mayor, sobre ECG en PDF | Servicio local de `medicia-ml` (`shd-local/`) o, en la demostración, SageMaker |
-| HVI | Puntaje de investigación de posible hipertrofia (pared del ventrículo izquierdo ≥ 13 mm), sobre ECG en PDF; no es un diagnóstico ni una medida de masa indexada | Servicio local de `medicia-ml` (`hvi-local/`) o, en la demostración, SageMaker (todavía sin probar en AWS) |
+| HVI | Puntaje de investigación de posible hipertrofia (pared del ventrículo izquierdo ≥ 13 mm), sobre ECG en PDF; no es un diagnóstico ni una medida de masa indexada | Servicio local de `medicia-ml` (`hvi-local/`) o, en la demostración, SageMaker (probado en la demostración con PDF) |
 
 Ningún modelo está validado clínicamente con datos del Instituto. Los modelos se entrenan y empaquetan fuera de este repositorio.
 

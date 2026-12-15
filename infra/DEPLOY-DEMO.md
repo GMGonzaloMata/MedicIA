@@ -124,9 +124,19 @@ Revisá el plan completo. **Esperado:** reemplazo de `aws_instance` del host y c
 
 ## Pendientes conocidos
 
-- **Análisis con IA:** el punto de inferencia de SageMaker nace apagado (`models.echonext-mini.enabled = false`). Sin él,
-  el análisis falla. Encenderlo cuesta unos 0,089 USD por hora.
+- **Análisis con IA:** los puntos de inferencia de SageMaker (EchoNext-Mini, E022, SHD y HVI) nacen apagados
+  (`enabled = false` en el catálogo `models`). Sin ellos el análisis falla. Cada uno cuesta unos 0,089 USD por hora; los
+  cuatro, unos 0,36 USD. Para probar, ponelos en `enabled = true`, planeá siempre con el tfvars de la demo (sin él el plan
+  propone destruirla), y al terminar volvé a `false` y aplicá de nuevo. No commitees el `enabled = true`.
 - **Datos de ejemplo:** la base de la demo no trae clínicas ni usuarios; creá la tuya como siempre.
 - **Cognito:** los correos de verificación los manda Cognito (límite diario del remitente por defecto).
-- **Actualizar la app:** nuevo paquete (`demo-v2`) y cambiar `release_key`/`release_sha256`. Puede reemplazar la EC2.
+- **Actualizar la app:** nuevo paquete (`demo-v2`) y cambiar `release_key`/`release_sha256`. Reemplaza la EC2 y la web queda
+  caída unos minutos. **Antes** hay que actualizar `demo_runtime.release_key` en el tfvars de `infra/bootstrap` y aplicarlo:
+  ese límite de permisos fija el paquete exacto que el host puede leer de S3. Si se omite, el host no puede leerlo
+  (`HeadObject` 403), `medicia-runtime.service` falla con «rejected» y la web no arranca. Orden: construir y subir el
+  paquete → bootstrap → plan y apply de la app.
+- **Si el primer arranque falla:** si `systemctl start medicia.service` falla, el script de arranque (`trap ERR`) aborta y
+  no se instalan el extractor de PDF ni el certificado. Se recupera por SSM: arrancar `medicia-acme.service` y habilitar
+  `medicia-acme.timer`, e instalar Docker y habilitar `medicia-extractor.service`. Con el bootstrap al día esto no debería
+  pasar.
 - No hay SSH: todo se hace por SSM.

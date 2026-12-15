@@ -117,7 +117,7 @@ terraform -chdir=infra/environments/dev apply '<e022.tfplan>'
 
 El plan tiene que agregar **un `aws_sagemaker_endpoint` y nada más**. Desde ahí cobra 0,089 USD por hora. Con E022 apagado, esa parte del análisis termina como fallida.
 
-Comprobá subiendo un PDF anonimizado y ejecutando el análisis integrado. Si el punto no arranca, mirá `/aws/sagemaker/Endpoints/medicia-dev-e022` en CloudWatch. E022 todavía no se probó en AWS.
+Comprobá subiendo un PDF anonimizado y ejecutando el análisis integrado. Si el punto no arranca, mirá `/aws/sagemaker/Endpoints/medicia-dev-e022` en CloudWatch. E022 se probó en la demo con los cuatro puntos de inferencia encendidos: el PDF devolvió SHD, E022 y HVI.
 
 Para apagar: `enabled = false` y los mismos dos comandos; el plan solo destruye el punto. Comprobá que no quede nada cobrando:
 
