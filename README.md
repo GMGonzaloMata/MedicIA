@@ -18,7 +18,7 @@ El informe integrado reúne, sin combinarlos, los aportes disponibles de cada mo
 | Modelo | Qué estima | Dónde corre |
 |---|---|---|
 | EchoNext-Mini | Probabilidades de posibles hallazgos de cardiopatía estructural (doce salidas), sobre estudios `ecg1` | Punto de inferencia de Amazon SageMaker (apagado por defecto) |
-| E022 | Indicador experimental de fracción de eyección del ventrículo izquierdo (FEVI) reducida | Servicio HTTP aparte; comprobado solo en local con un PDF sintético |
+| E022 | Indicador experimental de fracción de eyección del ventrículo izquierdo (FEVI) reducida | Servicio HTTP aparte o, en la demostración, SageMaker (todavía sin probar en AWS) |
 | SHD | Puntaje de investigación de cardiopatía estructural moderada o mayor, sobre ECG en PDF | Servicio local de `medicia-ml` (`shd-local/`) o, en la demostración, SageMaker |
 
 Ningún modelo está validado clínicamente con datos del Instituto. Los modelos se entrenan y empaquetan fuera de este repositorio.
@@ -98,6 +98,7 @@ La infraestructura se define con Terraform en `infra/`. Desplegar requiere **una
 - `infra/README.md`: organización, accesos y operación de la infraestructura.
 - `infra/DEPLOY-DEMO.md`: despliegue de la aplicación en la EC2 de la demostración.
 - `infra/DEPLOY-PDF-SHD.md`: incorporación de la lectura de PDF y de SHD a la demostración.
+- `infra/DEPLOY-PDF-E022.md`: incorporación de E022 (posible FEVI reducida) a la demostración.
 
 Los comandos `terraform apply`, `destroy`, `import` y `state` los ejecuta solo el responsable del proyecto.
 

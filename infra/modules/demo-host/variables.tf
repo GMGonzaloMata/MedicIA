@@ -152,7 +152,7 @@ variable "release_sha256" {
 }
 
 variable "extractor_image" {
-  description = "Imagen del extractor de PDF fijada por digest. Con valor, el host la corre en loopback y la app ofrece PDF y SHD; vacía, no cambia nada."
+  description = "Imagen del extractor de PDF fijada por digest. Con valor, el host la corre en loopback y la app ofrece PDF, con SHD y E022 según sus puntos; vacía, no cambia nada."
   type        = string
   default     = ""
   nullable    = false
@@ -178,6 +178,21 @@ variable "shd_endpoint_arn" {
   }
 }
 
+variable "e022_endpoint_arn" {
+  description = "Punto de inferencia de E022. Solo se usa junto con extractor_image; debe figurar en additional_endpoint_arns."
+  type        = string
+  default     = ""
+  nullable    = false
+  validation {
+    condition     = var.e022_endpoint_arn == "" || var.e022_endpoint_arn == "arn:aws:sagemaker:${var.region}:${var.account_id}:endpoint/medicia-${var.environment}-e022"
+    error_message = "e022_endpoint_arn debe ser el punto de inferencia de E022 de este entorno."
+  }
+  validation {
+    condition     = var.e022_endpoint_arn == "" || contains(var.runtime_references.additional_endpoint_arns, var.e022_endpoint_arn)
+    error_message = "e022_endpoint_arn tiene que figurar en additional_endpoint_arns: sin eso la app no puede invocarlo."
+  }
+}
+
 variable "runtime_references" {
   description = "Referencias exactas no sensibles, aprobadas también en demo_runtime del bootstrap. No inventar FEVI."
   type = object({
@@ -191,9 +206,9 @@ variable "runtime_references" {
     condition = (can(regex("^arn:aws:cognito-idp:${var.region}:${var.account_id}:userpool/${var.region}_[A-Za-z0-9]+$", var.runtime_references.user_pool_arn)) &&
       can(regex("^[a-z0-9]{1,128}$", var.runtime_references.cognito_client_id)) &&
       var.runtime_references.studies_bucket_name == "medicia-studies-${var.environment}-${var.account_id}" &&
-      length(var.runtime_references.additional_endpoint_arns) <= 1 &&
+      length(var.runtime_references.additional_endpoint_arns) <= 2 &&
       !contains(var.runtime_references.additional_endpoint_arns, var.runtime_references.echonext_endpoint_arn) &&
     alltrue([for a in setunion(toset([var.runtime_references.echonext_endpoint_arn]), var.runtime_references.additional_endpoint_arns) : can(regex("^arn:aws:sagemaker:${var.region}:${var.account_id}:endpoint/medicia-${var.environment}-[a-z0-9-]+$", a))]))
-    error_message = "runtime_references requiere pool/client, bucket estudios del entorno y uno o dos endpoints exactos aprobados, sin comodines ni FEVI ficticio."
+    error_message = "runtime_references requiere pool/client, bucket estudios del entorno y entre uno y tres endpoints exactos aprobados, sin comodines ni FEVI ficticio."
   }
 }

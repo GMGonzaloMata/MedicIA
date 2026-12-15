@@ -95,6 +95,17 @@ variable "models" {
   description = "Catálogo de modelos: nombre corto a entrada."
 
   default = {
+    # E022: puntaje de posible FEVI de 45 % o menos a partir de la señal de un PDF y seis variables. Modelo de
+    # investigación: apoyo clínico, nunca diagnóstico. Nace apagado. La imagen y el artefacto salen del paquete
+    # congelado (código en medicia-ml, carpeta e022-local). Guía: infra/DEPLOY-PDF-E022.md.
+    e022 = {
+      image_uri      = "896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-e022:0.1.0"
+      model_data_key = "e022/0.1.0/model.tar.gz"
+      model_version  = "0.1.0"
+      instance_type  = "ml.t2.medium"
+      enabled        = false
+    }
+
     # SHD (015): puntaje de posible cardiopatía estructural a partir de la señal de un PDF y seis variables. Modelo de
     # investigación: apoyo clínico, nunca diagnóstico. Nace apagado, como el resto. La imagen y el artefacto salen de
     # medicia-ml (carpeta shd-local). Guía: infra/DEPLOY-PDF-SHD.md.

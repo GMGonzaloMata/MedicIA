@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft
+**Status**: En curso: 5 tareas abiertas en tasks.md
 
 **Feature Directory**: `specs/016-e022-demo`
 
@@ -28,7 +28,8 @@ Un médico o paciente pide el análisis de un ECG cargado en PDF en la demo y ve
 2. **Given** E022 y SHD encendidos, **When** se pide el análisis, **Then** el informe muestra ambos resultados por separado, sin puntuación combinada.
 3. **Given** E022 apagado o sin responder y SHD disponible, **When** se pide el análisis, **Then** E022 figura como fallido sin resultado clínico y el informe se publica parcial con SHD.
 4. **Given** E022 sin configurar, **When** se consulta el análisis, **Then** figura como no disponible y no se simula.
-5. **Given** un ECG sin las mediciones mínimas que E022 necesita, **When** se pide el análisis, **Then** E022 termina como fallido, sin resultado clínico.
+5. **Given** un ECG cuya señal no se puede usar, **When** se pide el análisis, **Then** E022 termina como fallido, sin resultado clínico.
+6. **Given** un resultado de E022, **When** se lee el informe, **Then** se advierte que el modelo completa internamente los datos ausentes.
 
 ---
 
@@ -78,6 +79,7 @@ El responsable publica el modelo y la versión nueva de la aplicación siguiendo
 - **FR-003**: A E022 solo DEBEN llegarle la señal, la máscara y las seis variables. Nunca el PDF, la identidad ni identificadores del estudio.
 - **FR-004**: El modelo desplegado DEBE ser el paquete verificado en local, sin cambios en pesos ni preprocesamiento, y cada resultado DEBE conservar sus huellas y versión.
 - **FR-005**: La puntuación de E022 DEBE presentarse como posible hallazgo sobre «FEVI menor o igual a 45 %», nunca como valor de FEVI, diagnóstico ni probabilidad calibrada, y sin umbral.
+- **FR-005a**: El resultado de E022 DEBE mostrar el texto fijo «El modelo completa internamente los datos ausentes.».
 - **FR-006**: Los resultados de E022, SHD y EchoNext-Mini NO DEBEN combinarse ni recalcularse entre sí.
 - **FR-007**: E022 DEBE quedar apagado por defecto; encenderlo DEBE ser un cambio explícito del responsable, independiente de los otros modelos.
 - **FR-008**: Ni el servidor ni el servicio de inferencia DEBEN registrar PDF, señal, mediciones, resultados ni identidad.
@@ -114,6 +116,6 @@ Sin entidades nuevas.
 
 - El modelo de HVI.
 - Mostrar los resultados de FEVI e HVI de EchoNext-Mini para archivos `.npz`.
-- Cambios en la presentación del informe, salvo que E022 pase a tener resultado.
+- Cambios en la presentación del informe, salvo el texto fijo de FR-005a. No se informa cuáles datos faltaron.
 - Calibrar la puntuación o definir un umbral.
 - Encendido automático o escalado, y alta disponibilidad.

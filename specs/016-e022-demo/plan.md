@@ -36,7 +36,7 @@ E022 ya está en el dominio, el informe y el adaptador HTTP local. Falta servirl
 | IV. Trazabilidad | Modelo, versión y preprocesamiento fijados (límite en research R3). |
 | V. Extensibilidad | El flujo general no cambia. |
 | VI. Datos clínicos | Sin datos nuevos guardados; plazo de conservación sigue pendiente. |
-| VII. Interfaz | Sin vistas nuevas. |
+| VII. Interfaz | Sin vistas nuevas; solo un texto fijo en el resultado de E022, con los tokens existentes. |
 | VIII. Código | Sin `any`; respuestas validadas; pruebas del adaptador. |
 | Restricciones | Inferencia en SageMaker, Terraform en `infra/`, modelo fuera del repositorio. |
 
@@ -53,6 +53,7 @@ src/modules/analyses/infrastructure/adapters/
 ├── http-raw-ecg-inference.ts     # usa e022-contract
 └── create-raw-ecg-inference.ts   # elige el adaptador (research R5)
 tests/unit/modules/analyses/infrastructure/
+src/app/(dashboard)/_studies/_components/analysis/unified-report.tsx  # texto fijo de E022
 infra/bootstrap/                  # límites de SageMaker y de la demo
 infra/environments/dev/           # repositorio, catálogo, rol, host
 infra/modules/demo-host/          # permiso y variable E022_SAGEMAKER_ENDPOINT_NAME
