@@ -127,7 +127,7 @@ El detalle está en `memory/architecture.md` y `memory/project-structure.md`.
 
 ## Repositorios complementarios
 
-- [medicia-ml](https://github.com/GMGonzaloMata/medicia-ml): código de inferencia, imágenes y artefactos de los modelos, y servicio local de SHD.
+- [medicia-ml](https://github.com/GMGonzaloMata/medicia-ml): código de inferencia, imágenes y artefactos de los modelos (EchoNext-Mini, E022, SHD y HVI), y los servicios locales de E022, SHD y HVI.
 - [Anonimizacion](https://github.com/luchoaquinopla/Anonimizacion): proceso de seudonimización de los estudios institucionales.
 - [Prototipo-cardiol-gico-ECG](https://github.com/GMGonzaloMata/Prototipo-cardiol-gico-ECG): prototipo inicial (antecedente del producto).
 
