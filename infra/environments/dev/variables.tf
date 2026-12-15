@@ -106,6 +106,18 @@ variable "models" {
       enabled        = false
     }
 
+    # HVI: puntaje de posible hipertrofia (pared del ventrículo izquierdo de 13 mm o más) a partir de la señal de un PDF
+    # y seis variables, con el sexo obligatorio. Modelo de investigación: apoyo clínico, nunca diagnóstico. Nace
+    # apagado. La imagen y el artefacto salen del paquete verificado (código en medicia-ml, carpeta hvi-local).
+    # Guía: infra/DEPLOY-PDF-HVI.md.
+    hvi = {
+      image_uri      = "896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-hvi:0.1.0"
+      model_data_key = "hvi/0.1.0/model.tar.gz"
+      model_version  = "0.1.0"
+      instance_type  = "ml.t2.medium"
+      enabled        = false
+    }
+
     # SHD (015): puntaje de posible cardiopatía estructural a partir de la señal de un PDF y seis variables. Modelo de
     # investigación: apoyo clínico, nunca diagnóstico. Nace apagado, como el resto. La imagen y el artefacto salen de
     # medicia-ml (carpeta shd-local). Guía: infra/DEPLOY-PDF-SHD.md.

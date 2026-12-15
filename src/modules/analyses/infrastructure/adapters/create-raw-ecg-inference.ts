@@ -3,8 +3,10 @@ import { createSageMakerRuntimeClient } from "@/infrastructure/aws/sagemaker/sag
 import type { RawEcgInference } from "../../application/ports/out/raw-ecg-inference";
 import { ModelInferenceError } from "../../domain/analysis-errors";
 import { createHttpRawEcgInference } from "./http-raw-ecg-inference";
+import { createHttpHviInference } from "./http-hvi-inference";
 import { createHttpShdInference } from "./http-shd-inference";
 import { createSageMakerE022Inference } from "./sagemaker-e022-inference";
+import { createSageMakerHviInference } from "./sagemaker-hvi-inference";
 import { createSageMakerShdInference } from "./sagemaker-shd-inference";
 
 type ModelFactory = typeof createHttpRawEcgInference;
@@ -51,14 +53,21 @@ export function createRawEcgInference(): RawEcgInference | null {
     http: () => configured(createHttpShdInference, process.env.SHD_INFERENCE_ENDPOINT,
       process.env.SHD_MODEL_SHA256, process.env.SHD_PREPROCESSING_SHA256),
   });
-  if (!e022 && !shd) return null;
+  const hvi = deployedOrHttp({
+    endpointName: process.env.HVI_SAGEMAKER_ENDPOINT_NAME, httpEndpoint: process.env.HVI_INFERENCE_ENDPOINT,
+    deployed: createSageMakerHviInference,
+    http: () => configured(createHttpHviInference, process.env.HVI_INFERENCE_ENDPOINT,
+      process.env.HVI_MODEL_SHA256, process.env.HVI_PREPROCESSING_SHA256),
+  });
+  if (!e022 && !shd && !hvi) return null;
 
   const capabilities = Object.freeze({
     echonext: Object.freeze({ status: "NOT_AVAILABLE", reason: "PDF_PREPROCESSING_NOT_VERIFIED" } as const),
     e022: e022?.getCapabilities().e022 ?? Object.freeze({ status: "NOT_AVAILABLE", reason: "E022_NOT_CONFIGURED" } as const),
     shd: shd?.getCapabilities().shd ?? Object.freeze({ status: "NOT_AVAILABLE", reason: "SHD_NOT_CONFIGURED" } as const),
+    hvi: hvi?.getCapabilities().hvi ?? Object.freeze({ status: "NOT_AVAILABLE", reason: "HVI_NOT_CONFIGURED" } as const),
   });
-  const models = { echonext: null, e022, shd };
+  const models = { echonext: null, e022, shd, hvi };
 
   return {
     getCapabilities: () => capabilities,

@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { RawEcgExtraction } from "../../application/ports/out/raw-ecg-inference";
 import { ModelInferenceError } from "../../domain/analysis-errors";
 
-// Parte común de los adaptadores que reciben la extracción cruda de un PDF (E022 y SHD): validación y armado
+// Parte común de los adaptadores que reciben la extracción cruda de un PDF (E022, SHD y HVI): validación y armado
 // del cuerpo, y transporte acotado. Cada adaptador conserva sus huellas y su esquema de respuesta.
 
 const READER_REFERENCE = "git:4ff99ce97a42ff32a47268996f3cedcdabe70c1c";

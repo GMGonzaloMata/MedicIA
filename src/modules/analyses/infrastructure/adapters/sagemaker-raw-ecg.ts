@@ -6,7 +6,7 @@ import type { IntegratedAnalysisComponent } from "../../application/ports/out/an
 import { ModelInferenceError, type ModelInferenceErrorCode } from "../../domain/analysis-errors";
 import { rawEcgBody } from "./raw-ecg-http";
 
-// Parte común de los adaptadores de E022 y SHD en SageMaker: invocación con plazo y traducción de errores.
+// Parte común de los adaptadores de E022, SHD y HVI en SageMaker: invocación con plazo y traducción de errores.
 
 const DEADLINE_MS = 30_000;
 const MAX_RESPONSE_CHARS = 4096;
