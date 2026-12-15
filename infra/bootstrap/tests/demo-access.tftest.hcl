@@ -90,7 +90,7 @@ run "runtime_con_extractor_de_pdf" {
       user_pool_arn       = "arn:aws:cognito-idp:sa-east-1:896618135592:userpool/sa-east-1_DEMO"
       secret_arns         = ["arn:aws:secretsmanager:sa-east-1:896618135592:secret:medicia-dev-demo/app-AbCd12", "arn:aws:secretsmanager:sa-east-1:896618135592:secret:medicia-dev-demo/duckdns-EfGh34"]
       release_key         = "releases/1.0.0/web.tar.gz"
-      model_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd"]
+      model_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-e022"]
       pdf_extractor       = true
     }
   }
@@ -444,4 +444,17 @@ run "preservar_plan_y_deny_de_estudios" {
     condition     = aws_iam_role.plan.permissions_boundary == "arn:aws:iam::896618135592:policy/medicia-dev-boundary"
     error_message = "El plan debe conservar su límite anterior, nunca usar el futuro límite EC2."
   }
+}
+
+run "rechazar_cuatro_puntos_de_inferencia" {
+  command = plan
+  variables {
+    demo_runtime = {
+      user_pool_arn       = "arn:aws:cognito-idp:sa-east-1:896618135592:userpool/sa-east-1_DEMO"
+      secret_arns         = ["arn:aws:secretsmanager:sa-east-1:896618135592:secret:medicia-dev-demo/app-AbCd12", "arn:aws:secretsmanager:sa-east-1:896618135592:secret:medicia-dev-demo/duckdns-EfGh34"]
+      release_key         = "releases/1.0.0/web.tar.gz"
+      model_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-e022", "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-otro"]
+    }
+  }
+  expect_failures = [var.demo_runtime]
 }

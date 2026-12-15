@@ -68,6 +68,7 @@ describe("informe único sin fusionar modelos", () => {
     expect(within(mini).getByText(PROBABILITY_WARNING)).toBeTruthy();
     const e022 = within(section).getByRole("group", { name: "Puntuación de investigación para posible FEVI ≤45 %" });
     expect(within(e022).getByText("Es una puntuación de investigación, no un valor de FEVI ni una probabilidad clínicamente calibrada.")).toBeTruthy();
+    expect(within(e022).getByText("El modelo completa internamente los datos ausentes.")).toBeTruthy();
     expect(within(e022).queryByText(PROBABILITY_WARNING)).toBeNull();
     expect(screen.getByText(PROFESSIONAL_WARNING)).toBeTruthy();
   });

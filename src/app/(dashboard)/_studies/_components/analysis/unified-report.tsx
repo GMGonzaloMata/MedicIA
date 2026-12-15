@@ -55,13 +55,14 @@ function StructuralIndicator({ id, model, title, value, execution, description, 
 }
 
 // Cada indicador repite la misma jerarquía: ningún modelo se destaca sobre otro.
-function Indicator({ id, model, title, value, execution, note }: {
+function Indicator({ id, model, title, value, execution, note, detail }: {
   id: string;
   model: keyof typeof names;
   title: string;
   value: string;
   execution: Contribution["execution"];
   note: string;
+  detail?: string;
 }) {
   return (
     <div role="group" aria-labelledby={`${id}-indicator-title`} className="min-w-0 space-y-2">
@@ -70,6 +71,7 @@ function Indicator({ id, model, title, value, execution, note }: {
       <p className="text-sm text-muted">{names[model]} · {execution.modelName} · versión {execution.modelVersion}</p>
       <p className="text-sm text-muted">Preparación: {execution.preprocessingReference} · Ejecución: {formatAnalysisDate(new Date(execution.finishedAt))}</p>
       <p className="text-sm">{note}</p>
+      {detail ? <p className="text-sm text-muted">{detail}</p> : null}
     </div>
   );
 }
@@ -131,7 +133,8 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
                 ) : null}
                 {e022?.component === "e022" ? (
                   <Indicator id="e022" model="e022" title="Puntuación de investigación para posible FEVI ≤45 %" value={scoreFormat.format(e022.execution.result.score)}
-                    execution={e022.execution} note="Es una puntuación de investigación, no un valor de FEVI ni una probabilidad clínicamente calibrada." />
+                    execution={e022.execution} note="Es una puntuación de investigación, no un valor de FEVI ni una probabilidad clínicamente calibrada."
+                    detail="El modelo completa internamente los datos ausentes." />
                 ) : null}
               </div>
             </section>
