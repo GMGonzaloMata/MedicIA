@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-23
 
-**Status**: Implementada (todas las tareas de tasks.md están completas)
+**Status**: Implementada (T069 cerrada sin resultado registrado)
 
 **Input**: User description: "Administración de la clínica: vinculación de personal y pacientes. Hoy existen en el modelo de datos las clínicas, las membresías de personal, los pacientes y las asignaciones médico–paciente, pero no hay ningún flujo ni pantalla para crearlos: solo el script de siembra. Se necesita que una clínica pueda incorporar a sus médicos y pacientes desde la aplicación."
 

@@ -101,7 +101,7 @@ Revisá la salida del servidor tras las cargas válidas e inválidas: solo ident
 
 ## Resultados
 
-(Se completa al ejecutar la guía. Lo ya verificado queda anotado acá; lo demás sigue pendiente.)
+(Se completa al ejecutar la guía. Lo ya verificado queda anotado acá; lo demás no tiene resultado registrado.)
 
 ### 2026-11-10: pruebas manuales contra S3 real (`STUDY_STORAGE=s3`, bucket `medicia-studies-dev-896618135592`)
 
@@ -113,4 +113,4 @@ Cuenta `paciente1-a@demo.medicia.test` (clínica A), archivo sintético `valido.
 - **Conciliación (§8):** se subió a mano `studies/prueba/huerfano.ecg1` con las claves de la aplicación. `npm run studies:reconcile -- --min-age 0` revisó 2 objetos y listó solo el huérfano, sin borrar nada. Con `--apply --min-age 0` lo borró («Borrados: 1») y el estudio 2, que tiene fila, no se tocó.
 - **Credenciales:** con `AWS_PROFILE` (operador) y las claves de la aplicación definidos a la vez, el SDK usa el perfil, que no puede leer ni escribir estudios. La aplicación y el script deben correr sin `AWS_PROFILE`.
 
-Pendiente de esta guía: rechazos con los archivos de `make_synthetic.py` (§4, T073), aislamiento con cuentas reales (§5, T080), pantallas y accesibilidad (§9), `terraform plan` sin cambios (§11) y la ejecución completa de cierre (T099).
+Sin resultado registrado al cierre del proyecto (2026-12-15): rechazos con los archivos de `make_synthetic.py` (§4, T073), aislamiento con cuentas reales (§5, T080), pantallas y accesibilidad (§9), `terraform plan` sin cambios (§11) y la ejecución completa de cierre (T099).

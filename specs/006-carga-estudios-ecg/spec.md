@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-10
 
-**Status**: Implementada (todas las tareas de tasks.md están completas)
+**Status**: Implementada (T073, T080 y T099 cerradas sin resultado completo registrado)
 
 **Input**: User description: "Carga y almacenamiento de estudios de ECG (funcionalidad 006): permitir que un paciente o su médico suba un electrocardiograma, que la plataforma lo valide y lo guarde de forma aislada por clínica y por paciente, y que luego lo vea en una lista. Es la base del visor de la onda (007) y del análisis con el modelo EchoNext-Mini (008)."
 

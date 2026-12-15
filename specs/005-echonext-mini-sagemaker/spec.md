@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-10
 
-**Status**: Implementada (todas las tareas de tasks.md están completas)
+**Status**: Implementada (T058 y T059 cerradas sin resultado registrado)
 
 **Input**: User description: "Dejar el modelo de investigación EchoNext-Mini disponible en SageMaker, sobre la base de la funcionalidad 004, para poder pedirle una predicción sobre un electrocardiograma de 12 derivaciones y recibir 12 probabilidades de posibles hallazgos de cardiopatía estructural. Es el primer modelo real del catálogo de la 004 y el paso previo a que la plataforma (funcionalidad 006) analice estudios de ECG. La entrada son dos arreglos tal como vienen en el dataset EchoNext-Mini de PhysioNet, ya preprocesados: la onda (1 × 2500 × 12, 250 Hz, 10 segundos) y siete variables tabulares en un orden fijo. La salida son doce probabilidades en un orden fijo, sin umbrales, siempre como posible hallazgo de apoyo clínico. Debe empaquetar los artefactos en el bucket de la 004 con la versión etiquetada, sumar el modelo al catálogo apagado por defecto, usar una imagen de inferencia sin acceso a internet, otorgar por la vía de administración los permisos mínimos que la 004 dejó pendientes y documentar cómo subir, encender, apagar y probar el modelo. Se verifica con 3 a 5 estudios del conjunto de prueba contra el código original; la evaluación completa sobre los 5.442 estudios de prueba se hará después. Es un proyecto académico, sin uso comercial por ahora. Quedan fuera: la plataforma (funcionalidad 006), la evaluación completa sobre los 5.442 estudios de prueba, la inferencia por uso (sin servidor), la lectura de XML de electrocardiógrafos, el preprocesamiento desde la señal cruda y la validación clínica."
 

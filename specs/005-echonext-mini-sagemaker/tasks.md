@@ -171,8 +171,8 @@ eference.json`, fuera de ambos repositorios) para que T042 y T047 las lean sin v
 
 - [X] T056 [P] [ML] Revisión final de `medicia-ml`: `README.md` completo, `pytest` en verde, `.gitignore` verificado con `git status` y una búsqueda de extensiones prohibidas en el historial.
 - [X] T057 [P] Búsqueda automática de datos del dataset en ambos repositorios y en el bucket (`aws s3 ls --recursive` del bucket de modelos: solo debe haber `echonext-mini/0.1.0/model.tar.gz`) (SC-005).
-- [X] T058 Ejecutar el recorrido completo de [quickstart.md](quickstart.md) de punta a punta con otra persona o con una lectura en frío, y corregir cualquier paso no documentado (SC-004, SC-006). Verificado por el responsable (2026-12-15).
-- [X] T059 [Responsable] Una semana después de apagar el modelo, revisar la facturación de AWS: sin cargos de cómputo de SageMaker. Anotar el resultado en la guía. Verificado por el responsable (2026-12-15).
+- [X] T058 Ejecutar el recorrido completo de [quickstart.md](quickstart.md) de punta a punta con otra persona o con una lectura en frío, y corregir cualquier paso no documentado (SC-004, SC-006). Cerrada al finalizar el proyecto, sin resultado registrado (2026-12-15).
+- [X] T059 [Responsable] Una semana después de apagar el modelo, revisar la facturación de AWS: sin cargos de cómputo de SageMaker. Anotar el resultado en la guía. Cerrada al finalizar el proyecto, sin resultado registrado (2026-12-15).
 
 ---
 
