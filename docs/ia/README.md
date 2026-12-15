@@ -4,7 +4,7 @@ Esta carpeta reúne transcripciones de Claude Code y Codex y resúmenes de sesio
 
 ## Qué contiene cada archivo
 
-Cada archivo corresponde a una sesión. El nombre indica la fecha, la herramienta o tipo de asistencia y un identificador corto. En las transcripciones:
+Cada archivo corresponde a una sesión, salvo el resumen de la corrección del informe, que reúne varias. El nombre indica la fecha, la herramienta o tipo de asistencia y un identificador corto. En las transcripciones:
 
 - Se conservan los pedidos del usuario y las respuestas del asistente.
 - De cada herramienta que usó el asistente (leer o editar un archivo, ejecutar un comando) queda solo una línea con su nombre. Su salida no se incluye.
@@ -27,7 +27,7 @@ Los nombres de clínicas, médicos y pacientes que aparecen son datos ficticios 
 - Las transcripciones corresponden a las sesiones conservadas por Gonzalo Mata. Los resúmenes de Luciano Aquino se basan en conversaciones recuperadas y registros técnicos del proyecto.
 - Cuando una sesión se retomó varias veces, se publica solo la versión más completa.
 - Se excluyó una sesión en la que se mostraron variables de entorno en la consola. El incidente está registrado en `odd/tasks/global-quality.md` (L17 y L20).
-- Las conversaciones con ChatGPT se conservan en la carpeta del proyecto en ChatGPT, enlazada en el informe.
+- Las conversaciones originales con ChatGPT no se publican, porque no se comprobó que se puedan abrir sin iniciar sesión. En su lugar se incluyen los resúmenes de Luciano Aquino.
 
 | Archivo | Herramienta | Tema |
 |---|---|---|
@@ -45,6 +45,11 @@ Los nombres de clínicas, médicos y pacientes que aparecen son datos ficticios 
 | 2026-11-26_claude-code_d44e49ed.md | Claude Code | Costos de AWS (otra rama de la sesión) |
 | 2026-11-29_claude-code_ab50aab5.md | Claude Code | Integración de PDF y SHD |
 | 2026-12-14_claude-code_5b36de8a.md | Claude Code | Revisión de ramas |
+
+## Corrección del informe
+
+- Las instrucciones del harness de corrección y los extractos de las sesiones de Luciano Aquino con Codex están en el repositorio [harness-doc](https://github.com/luchoaquinopla/harness-doc).
+- Las sesiones de Gonzalo Mata con Claude Code se presentan en un [resumen con extractos textuales](2026-12-15_claude-code_mata-correccion-informe.md). No se publica la transcripción completa porque incluye datos personales.
 
 ## Resúmenes de Luciano Aquino
 
