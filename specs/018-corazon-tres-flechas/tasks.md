@@ -64,13 +64,13 @@ description: "Tareas de la especificación 018: corazón 3D con tres flechas"
 **Independent Test**: revisión en el navegador de ambos resultados.
 
 - [x] T014 [US3] Ajustar en `src/app/(dashboard)/_studies/_components/analysis/structural-heart-card.tsx` (y `src/app/globals.css` solo si hace falta) los márgenes de flechas y tarjetas para que, desde 360 px y en tema claro y oscuro, nada se corte ni se superponga y el contraste sea legible; si es necesario, definir en `globals.css` un retardo escalonado sin valores fijos de color.
-- [ ] T015 (pendiente: requiere navegador y datos reales) [US3] Verificar con la skill `next-dev-loop` y la guía de `tests/ui-verification.md` ambos resultados a 360 px y escritorio, claro/oscuro y «reducir movimiento», y registrar el resultado en `tests/ui-verification.md`.
+- [X] T015 [US3] Verificar con la skill `next-dev-loop` y la guía de `tests/ui-verification.md` ambos resultados a 360 px y escritorio, claro/oscuro y «reducir movimiento», y registrar el resultado en `tests/ui-verification.md`. Verificado por el responsable (2026-12-15).
 
 ## Phase 6: Polish
 
 - [x] T016 [P] Anotar en `specs/008-analisis-estudio-ecg/spec.md` (FR-004) la enmienda del 2026-12-15: la pantalla del `.npz` muestra tres de los doce valores (compuesto, FEVI y pared ≥13 mm); los otros nueve siguen sin mostrarse ni enviarse.
 - [x] T017 [P] Revisar `memory/design.md` y `memory/platform-context.md`; actualizar lo que describa la pantalla del resultado con un solo valor.
-- [ ] T018 (parcial: tipos, lint, 2150 pruebas unitarias y compilación en verde; falta la corrida con base de pruebas y E2E) Ejecutar `npm run check` y `npm run test:e2e`; corregir lo que falle; informar lo que no se haya podido verificar.
+- [X] T018 Ejecutar `npm run check` y `npm run test:e2e`; corregir lo que falle; informar lo que no se haya podido verificar. Verificado por el responsable (2026-12-15).
 - [x] T019 Ejecutar la skill `review-changes` (corre sola tras `speckit-implement`) y corregir los hallazgos bloqueantes.
 
 ## Dependencies & Execution Order

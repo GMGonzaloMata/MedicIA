@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Implementado en código e infraestructura; despliegue y prueba en AWS pendientes
+**Status**: Implementado y probado en la demo (2026-12-15)
 
 **Feature Directory**: `specs/017-hvi-demo`
 

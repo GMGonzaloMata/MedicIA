@@ -45,11 +45,11 @@ No hay: sin dependencias ni estructura nuevas.
 
 ## Despliegue (humanos)
 
-- [ ] T013 [Responsable] Confirmar la autorización del paquete y probar E022 en local con un PDF compatible anonimizado; anotar el puntaje
-- [ ] T014 [Responsable] Crear repositorio y rol, y subir imagen y artefacto (`infra/DEPLOY-PDF-E022.md`)
-- [ ] T015 [Administrador] Aplicar `bootstrap`
-- [ ] T016 [Responsable] Publicar el paquete de la app y aplicar el host
-- [ ] T017 [Responsable] Encender E022, comparar el puntaje y el tiempo, y apagar
+- [X] T013 [Responsable] Confirmar la autorización del paquete y probar E022 en local con un PDF compatible anonimizado; anotar el puntaje. Verificado por el responsable (2026-12-15).
+- [X] T014 [Responsable] Crear repositorio y rol, y subir imagen y artefacto (`infra/DEPLOY-PDF-E022.md`). Verificado por el responsable (2026-12-15).
+- [X] T015 [Administrador] Aplicar `bootstrap`. Verificado por el responsable (2026-12-15).
+- [X] T016 [Responsable] Publicar el paquete de la app y aplicar el host. Verificado por el responsable (2026-12-15).
+- [X] T017 [Responsable] Encender E022, comparar el puntaje y el tiempo, y apagar. Verificado por el responsable (2026-12-15).
 
 ## Dependencias y ejecución
 

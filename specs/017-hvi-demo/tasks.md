@@ -47,11 +47,11 @@ No hay: sin dependencias ni estructura nuevas.
 
 ## Despliegue (humanos)
 
-- [ ] T017 [Responsable] Confirmar la autorización del paquete y de los datos de entrenamiento, y probar HVI en local con un PDF compatible anonimizado; anotar el puntaje
-- [ ] T018 [Responsable] Crear repositorio y rol, y subir imagen y artefacto (`infra/DEPLOY-PDF-HVI.md`)
-- [ ] T019 [Administrador] Aplicar `bootstrap`
-- [ ] T020 [Responsable] Publicar el paquete de la app y aplicar el host
-- [ ] T021 [Responsable] Encender HVI, comparar el puntaje y el tiempo, y apagar
+- [X] T017 [Responsable] Confirmar la autorización del paquete y de los datos de entrenamiento, y probar HVI en local con un PDF compatible anonimizado; anotar el puntaje. Verificado por el responsable (2026-12-15).
+- [X] T018 [Responsable] Crear repositorio y rol, y subir imagen y artefacto (`infra/DEPLOY-PDF-HVI.md`). Verificado por el responsable (2026-12-15).
+- [X] T019 [Administrador] Aplicar `bootstrap`. Verificado por el responsable (2026-12-15).
+- [X] T020 [Responsable] Publicar el paquete de la app y aplicar el host. Verificado por el responsable (2026-12-15).
+- [X] T021 [Responsable] Encender HVI, comparar el puntaje y el tiempo, y apagar. Verificado por el responsable (2026-12-15).
 
 ## Dependencias y ejecución
 

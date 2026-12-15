@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: En curso: 5 tareas abiertas en tasks.md
+**Status**: Implementado y probado en la demo (2026-12-15)
 
 **Feature Directory**: `specs/016-e022-demo`
 

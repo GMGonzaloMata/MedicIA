@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-15
 
-**Status**: Draft
+**Status**: Implementado y probado en la demo (2026-12-15)
 
 **Feature Directory**: `specs/018-corazon-tres-flechas`
 
