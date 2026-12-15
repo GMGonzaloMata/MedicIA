@@ -30,10 +30,10 @@ describe("panel PDF con pedido explícito y consulta real", () => {
     expect(screen.getByText("Analizando el estudio…")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Hay un análisis en curso" })).toHaveProperty("disabled", true);
     expect(mocks.replace).toHaveBeenCalledWith(`/studies/${STUDY}?analysisId=${ANALYSIS}`, { scroll: false });
-    expect(screen.queryByText("0,7234")).toBeNull();
+    expect(screen.queryByText("72,3 %")).toBeNull();
     mocks.read.mockResolvedValueOnce({ ok: true, report: publication("COMPLETED") });
     await tick(3000);
-    expect(screen.getByText("Informe parcial")).toBeTruthy(); expect(screen.getByText("0,7234")).toBeTruthy();
+    expect(screen.getByText("Informe parcial")).toBeTruthy(); expect(screen.getByText("72,3 %")).toBeTruthy();
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
     const reads = mocks.read.mock.calls.length; await tick(12000); expect(mocks.read).toHaveBeenCalledTimes(reads);
   });
@@ -68,7 +68,7 @@ describe("panel PDF con pedido explícito y consulta real", () => {
     }
     expect(screen.queryByText("Analizando el estudio…")).toBeNull();
     expect(screen.queryByText(`Pedido ${ANALYSIS}`, { exact: false })).toBeNull();
-    expect(screen.queryByText("0,7234")).toBeNull();
+    expect(screen.queryByText("72,3 %")).toBeNull();
     expect(screen.getByRole("alert").textContent).toBe("No pudimos cargar el análisis. Probá de nuevo en unos minutos.");
     expect(screen.queryByRole("button", { name: "Actualizar informe" })).toBeNull();
     expect(screen.getByRole("button", { name: "Analizar estudio" })).toHaveProperty("disabled", false);
