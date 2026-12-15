@@ -20,14 +20,14 @@ export interface RequestIntegratedAnalysisResult {
   run: () => Promise<void>;
 }
 
-// Un pedido tiene a lo sumo claim + tres inicios + tres terminales. Solo se reconcilia si avanzó revisión.
+// Un pedido tiene a lo sumo claim + cuatro inicios + cuatro terminales. Solo se reconcilia si avanzó revisión.
 const MAX_CAS_ATTEMPTS = 8;
 const reference = z.string().max(128).refine((value) => value.trim().length > 0);
 const capability = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("AVAILABLE"), preprocessingReference: reference }),
   z.strictObject({ status: z.literal("NOT_AVAILABLE"), reason: reference }),
 ]);
-const capabilitiesSchema = z.strictObject({ echonext: capability, e022: capability, shd: capability.optional() });
+const capabilitiesSchema = z.strictObject({ echonext: capability, e022: capability, shd: capability.optional(), hvi: capability.optional() });
 const replySchema = z.strictObject({
   component: z.enum(COMPONENT_KEYS), modelName: reference, modelVersion: reference,
   preprocessingReference: reference, result: z.unknown(),

@@ -81,7 +81,7 @@ test("el paciente pide el análisis, ve que está en curso y luego el resultado 
   await expect(page.getByText("Analizando el estudio…")).toBeVisible();
 
   await expect(resultTitle(page)).toBeVisible({ timeout: RESULT_TIMEOUT });
-  await expect(meters(page)).toHaveCount(1);
+  await expect(meters(page)).toHaveCount(3);
   await expect(page.getByText(/Son probabilidades estimadas por un modelo de investigación/)).toBeVisible();
   await expect(page.getByText("echonext-mini-fake")).toHaveCount(0);
   await expect(page.getByText(/al menos un posible hallazgo estructural del corazón/)).toBeVisible();
@@ -129,7 +129,7 @@ test("el médico con un paciente asignado pide el análisis y la clave del archi
 
   await requestAnalysis(page);
   await expect(resultTitle(page)).toBeVisible({ timeout: RESULT_TIMEOUT });
-  await expect(meters(page)).toHaveCount(1);
+  await expect(meters(page)).toHaveCount(3);
   // El médico figura como quien lo pidió.
   await expect(page.getByRole("region", { name: "Historial de análisis" }).getByRole("listitem")).toHaveCount(1);
   expect(await page.getByRole("region", { name: "Historial de análisis" }).textContent()).not.toContain(
@@ -221,7 +221,7 @@ test("una falla del modelo queda en el historial con un motivo claro, se puede r
   await openStudy(page, 3);
   await requestAnalysis(page);
   await expect(resultTitle(page)).toBeVisible({ timeout: RESULT_TIMEOUT });
-  await expect(meters(page)).toHaveCount(1);
+  await expect(meters(page)).toHaveCount(3);
 });
 
 test("un estudio sin archivo deja un análisis fallido con el motivo y la sección sigue disponible", async ({ page }) => {
@@ -268,7 +268,7 @@ test("el resultado se adapta a tres anchos y a los dos esquemas de color y se op
       await page.goto(studyPath);
 
       await expect(resultTitle(page), label).toBeVisible();
-      await expect(meters(page), label).toHaveCount(1);
+      await expect(meters(page), label).toHaveCount(3);
       for (const meter of await meters(page).all()) {
         await expect(meter, label).toBeVisible();
       }

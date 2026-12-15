@@ -31,7 +31,7 @@ export async function createVerifiedAccount(page: Page, database: E2eDatabase) {
 // Completa la pantalla de ingreso que ya está abierta.
 export async function signIn(page: Page, email: string, password = E2E_PASSWORD) {
   await page.getByLabel("Correo electrónico").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
 }
 

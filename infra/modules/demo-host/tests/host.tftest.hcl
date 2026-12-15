@@ -453,26 +453,28 @@ run "sin_extractor_nada_cambia" {
   }
 }
 
-run "con_extractor_en_loopback_y_shd" {
+run "con_extractor_en_loopback_shd_e022_y_hvi" {
   command = plan
   variables {
-    app_enabled      = true
-    extractor_image  = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor@sha256:0000000000000000000000000000000000000000000000000000000000000000"
-    shd_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd"
+    app_enabled       = true
+    extractor_image   = "123456789012.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    shd_endpoint_arn  = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd"
+    e022_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-e022"
+    hvi_endpoint_arn  = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-hvi"
     runtime_references = {
       user_pool_arn            = "arn:aws:cognito-idp:sa-east-1:123456789012:userpool/sa-east-1_SYNTHETIC"
       cognito_client_id        = "syntheticclient"
       studies_bucket_name      = "medicia-studies-dev-123456789012"
       echonext_endpoint_arn    = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-echonext-mini"
-      additional_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd"]
+      additional_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd", "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-e022", "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-hvi"]
     }
   }
   assert {
     condition = (anytrue([for s in jsondecode(aws_iam_role_policy.runtime.policy).Statement :
       s.Sid == "ImagenDelExtractor" && toset(s.Resource) == toset(["arn:aws:ecr:sa-east-1:123456789012:repository/medicia-dev-pdf-extractor"])]) &&
       anytrue([for s in jsondecode(aws_iam_role_policy.runtime.policy).Statement :
-    s.Sid == "InferenciaExacta" && contains(s.Resource, "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd")]))
-    error_message = "El host solo descarga la imagen del extractor e invoca SHD."
+    s.Sid == "InferenciaExacta" && contains(s.Resource, "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd") && contains(s.Resource, "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-e022") && contains(s.Resource, "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-hvi")]))
+    error_message = "El host solo descarga la imagen del extractor e invoca SHD, E022 y HVI."
   }
   assert {
     condition = (strcontains(local.extractor_service, "--user 65534:65534") && strcontains(local.extractor_service, "-j DROP") &&
@@ -491,8 +493,8 @@ run "con_extractor_en_loopback_y_shd" {
   }
   assert {
     condition = (local.pdf_environment.PDF_EXTRACTION_ENDPOINT == "http://127.0.0.1:8081/extract" &&
-    local.pdf_environment.PDF_EXTRACTION_ALLOW_LOOPBACK == "1" && local.pdf_environment.SHD_SAGEMAKER_ENDPOINT_NAME == "medicia-dev-shd")
-    error_message = "La app debe recibir la dirección local del extractor y el nombre del punto de SHD."
+    local.pdf_environment.PDF_EXTRACTION_ALLOW_LOOPBACK == "1" && local.pdf_environment.SHD_SAGEMAKER_ENDPOINT_NAME == "medicia-dev-shd" && local.pdf_environment.E022_SAGEMAKER_ENDPOINT_NAME == "medicia-dev-e022" && local.pdf_environment.HVI_SAGEMAKER_ENDPOINT_NAME == "medicia-dev-hvi")
+    error_message = "La app debe recibir la dirección local del extractor y los nombres de los puntos de SHD, E022 y HVI."
   }
   assert {
     condition     = length(aws_instance.web.user_data_base64) < 21844
@@ -509,3 +511,53 @@ run "imagen_sin_digest_rechazada" {
   expect_failures = [var.extractor_image]
 }
 
+run "e022_de_otro_entorno_rechazado" {
+  command   = plan
+  state_key = "e022_otro_entorno"
+  variables {
+    e022_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-prod-e022"
+  }
+  expect_failures = [var.e022_endpoint_arn]
+}
+
+run "hvi_de_otro_entorno_rechazado" {
+  command   = plan
+  state_key = "hvi_otro_entorno"
+  variables {
+    hvi_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-prod-hvi"
+  }
+  expect_failures = [var.hvi_endpoint_arn]
+}
+
+run "hvi_sin_permiso_de_invocacion_rechazado" {
+  command   = plan
+  state_key = "hvi_sin_permiso"
+  variables {
+    hvi_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-hvi"
+  }
+  expect_failures = [var.hvi_endpoint_arn]
+}
+
+run "e022_sin_permiso_de_invocacion_rechazado" {
+  command   = plan
+  state_key = "e022_sin_permiso"
+  variables {
+    e022_endpoint_arn = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-e022"
+  }
+  expect_failures = [var.e022_endpoint_arn]
+}
+
+run "cuatro_puntos_adicionales_rechazados" {
+  command   = plan
+  state_key = "cuatro_puntos"
+  variables {
+    runtime_references = {
+      user_pool_arn            = "arn:aws:cognito-idp:sa-east-1:123456789012:userpool/sa-east-1_fixture"
+      cognito_client_id        = "fixture123"
+      studies_bucket_name      = "medicia-studies-dev-123456789012"
+      echonext_endpoint_arn    = "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-echonext-mini"
+      additional_endpoint_arns = ["arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-shd", "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-e022", "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-hvi", "arn:aws:sagemaker:sa-east-1:123456789012:endpoint/medicia-dev-otro"]
+    }
+  }
+  expect_failures = [var.runtime_references]
+}

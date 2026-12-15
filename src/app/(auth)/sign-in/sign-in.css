@@ -70,6 +70,10 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+.medicia-login-form input[data-password-input] {
+  padding-inline-end: 3rem;
+}
+
 .medicia-login-form input:hover {
   border-color: var(--foreground);
 }

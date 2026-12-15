@@ -78,9 +78,9 @@ run "limite_de_sagemaker_con_permisos_exactos" {
     condition = anytrue([
       for s in jsondecode(aws_iam_policy.sagemaker_boundary.policy).Statement :
       toset(s.Action) == toset(["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"])
-      && toset(s.Resource) == toset(["arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-echonext-mini", "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-shd"])
+      && toset(s.Resource) == toset(["arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-echonext-mini", "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-shd", "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-e022", "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-hvi"])
     ])
-    error_message = "Debe poder descargar la imagen (tres acciones de lectura de ECR) solo de los repositorios de EchoNext-Mini y SHD."
+    error_message = "Debe poder descargar la imagen (tres acciones de lectura de ECR) solo de los repositorios de EchoNext-Mini, SHD, E022 y HVI."
   }
 
   assert {
@@ -119,6 +119,8 @@ run "limite_de_sagemaker_sin_comodines" {
       || startswith(r, "arn:aws:logs:sa-east-1:896618135592:log-group:/aws/sagemaker/Endpoints/medicia-dev-")
       || r == "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-echonext-mini"
       || r == "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-shd"
+      || r == "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-e022"
+      || r == "arn:aws:ecr:sa-east-1:896618135592:repository/medicia-dev-hvi"
       || r == "*"
     ])
     error_message = "Los recursos del límite se limitan al bucket de artefactos, a los registros de los puntos de inferencia y al repositorio de la imagen."

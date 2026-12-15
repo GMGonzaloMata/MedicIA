@@ -30,24 +30,28 @@ describe("informe único sin fusionar modelos", () => {
   it("PARTIAL muestra E022 decimal, procedencia y límites, Mini solo como información de cobertura", () => {
     const { container } = render(<UnifiedReport report={publication("COMPLETED")} />);
     expect(screen.getByText("Informe parcial")).toBeTruthy();
-    const section = screen.getByRole("region", { name: "Función ventricular" });
-    expect(within(section).getByText("Puntuación de investigación para posible FEVI ≤45 %")).toBeTruthy();
-    expect(within(section).getByText("0,7234")).toBeTruthy();
+    const section = screen.getByRole("region", { name: "Resultado del análisis" });
+    expect(within(section).getByRole("meter", { name: "FEVI ≤45 % (E022): 72,3 %" })).toBeTruthy();
     expect(within(section).getByText(/version-synthetic/)).toBeTruthy();
     expect(within(section).getByText(/prep-synthetic/)).toBeTruthy();
-    expect(screen.getByText("Es una puntuación de investigación, no un valor de FEVI ni una probabilidad clínicamente calibrada.")).toBeTruthy();
-    expect(screen.getByText(/EchoNext-Mini no disponible \(NOT_AVAILABLE\). No se ejecutó./)).toBeTruthy();
+    expect(within(section).getByText("Puntuación: 0,7234")).toBeTruthy();
+    expect(within(section).getByText(/Es la estimación de un modelo de investigación sin calibrar/)).toBeTruthy();
+    expect(within(section).queryByText(/Puntuación de investigación/)).toBeNull();
+    expect(within(section).getAllByText("No disponible")).toHaveLength(2);
+    expect(screen.queryByRole("region", { name: "Función ventricular" })).toBeNull();
+    expect(screen.queryByText(/NOT_AVAILABLE/)).toBeNull();
     expect(screen.getByText(PROFESSIONAL_WARNING)).toBeTruthy();
     expect(screen.queryByText(/Son probabilidades estimadas/)).toBeNull();
     expect(container.textContent).not.toMatch(/PRIVATE|72,34|FEVI del paciente|normal|diagnóstico confirmado/);
-    expect(container.querySelector("progress, meter")).toBeNull();
+    expect(container.querySelectorAll("meter, [role=meter]")).toHaveLength(1);
   });
   it("NONE informa falla sin sección clínica ni puntuación y distingue ejecución fallida de ausencia", () => {
     render(<UnifiedReport report={publication("FAILED")} />);
     expect(screen.getByText("No se obtuvo un resultado válido.")).toBeTruthy();
     expect(screen.getByText(/E022: falló/)).toBeTruthy();
-    expect(screen.getByText(/EchoNext-Mini no disponible/)).toBeTruthy();
+    expect(screen.queryByText(/NOT_AVAILABLE/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Función ventricular" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Resultado del análisis" })).toBeNull();
     expect(screen.queryByText(/Puntuación de investigación/)).toBeNull();
   });
   it("un intento Mini fallido es parcial, no NOT_AVAILABLE ni un cero inventado", () => {
@@ -60,15 +64,14 @@ describe("informe único sin fusionar modelos", () => {
     render(<UnifiedReport report={publication("COMPLETED", "COMPLETED")} />);
     expect(screen.getByText("Informe completo")).toBeTruthy();
     const section = screen.getByRole("region", { name: "Función ventricular" });
-    expect(within(section).getByText("Puntuación de investigación para posible FEVI ≤45 %")).toBeTruthy();
     expect(within(section).getByText("Probabilidad estimada de posible FEVI ≤45 %")).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(11);
-    expect(screen.getByText(/Cardiopatía estructural/)).toBeTruthy();
+    const own = screen.getByRole("region", { name: "Resultado del análisis" });
+    expect(within(own).getByRole("meter", { name: "FEVI ≤45 % (E022): 72,3 %" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Otros posibles hallazgos de EchoNext-Mini" })).getAllByRole("listitem")).toHaveLength(11);
+    expect(screen.getAllByText(/Cardiopatía estructural/).length).toBeGreaterThan(0);
     const mini = within(section).getByRole("group", { name: "Probabilidad estimada de posible FEVI ≤45 %" });
     expect(within(mini).getByText(PROBABILITY_WARNING)).toBeTruthy();
-    const e022 = within(section).getByRole("group", { name: "Puntuación de investigación para posible FEVI ≤45 %" });
-    expect(within(e022).getByText("Es una puntuación de investigación, no un valor de FEVI ni una probabilidad clínicamente calibrada.")).toBeTruthy();
-    expect(within(e022).queryByText(PROBABILITY_WARNING)).toBeNull();
+    expect(within(own).queryByText(PROBABILITY_WARNING)).toBeNull();
     expect(screen.getByText(PROFESSIONAL_WARNING)).toBeTruthy();
   });
   it.each([
@@ -84,7 +87,7 @@ describe("informe único sin fusionar modelos", () => {
     render(<UnifiedReport report={publication("FAILED", "COMPLETED")} />);
     expect(screen.getByText("Informe parcial")).toBeTruthy();
     expect(screen.getByText("Probabilidad estimada de posible FEVI ≤45 %")).toBeTruthy();
-    expect(screen.queryByText("Puntuación de investigación para posible FEVI ≤45 %")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Resultado del análisis" })).toBeNull();
     expect(screen.getByText(PROBABILITY_WARNING)).toBeTruthy();
     expect(screen.getByText(/E022: falló/)).toBeTruthy();
   });

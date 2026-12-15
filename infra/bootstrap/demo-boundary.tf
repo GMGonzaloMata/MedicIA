@@ -21,10 +21,10 @@ variable "demo_runtime" {
       && can(regex("^releases/[A-Za-z0-9][A-Za-z0-9/_.-]+[.]tar[.]gz$", var.demo_runtime.release_key))
       && !strcontains(var.demo_runtime.release_key, "..")
       && !strcontains(var.demo_runtime.release_key, "//")
-      && length(var.demo_runtime.model_endpoint_arns) >= 1 && length(var.demo_runtime.model_endpoint_arns) <= 2
+      && length(var.demo_runtime.model_endpoint_arns) >= 1 && length(var.demo_runtime.model_endpoint_arns) <= 4
       && alltrue([for a in var.demo_runtime.model_endpoint_arns : can(regex("^arn:aws:sagemaker:${var.region}:${var.account_id}:endpoint/medicia-${var.environment}-[a-z0-9-]+$", a))])
     )
-    error_message = "demo_runtime requiere pool exacto, dos secretos app/duckdns del entorno, release versionado sin traversal y uno o dos endpoints exactos, sin comodines."
+    error_message = "demo_runtime requiere pool exacto, dos secretos app/duckdns del entorno, release versionado sin traversal y entre uno y cuatro endpoints exactos, sin comodines."
   }
 }
 

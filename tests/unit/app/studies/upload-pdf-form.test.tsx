@@ -95,7 +95,7 @@ describe("formulario PDF, acciones simuladas explícitamente", () => {
     picker.focus(); expect(document.activeElement).toBe(picker);
     expect(picker.className).toContain("focus-visible:outline-ring");
     const dropzone = screen.getByRole("region", { name: "Carga de PDF" });
-    expect(dropzone.className).toContain("min-w-0"); expect(dropzone.className).toContain("bg-card");
+    expect(dropzone.className).toContain("min-w-0"); expect(dropzone.className).toContain("bg-elevated");
     expect(dropzone.className).not.toMatch(/#[0-9a-f]{3,8}/i);
   });
 });

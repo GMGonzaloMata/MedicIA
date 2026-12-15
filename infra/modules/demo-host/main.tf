@@ -11,13 +11,15 @@ locals {
   has_extractor            = var.extractor_image != ""
   extractor_registry       = "${var.account_id}.dkr.ecr.${var.region}.amazonaws.com"
   extractor_repository_arn = "arn:aws:ecr:${var.region}:${var.account_id}:repository/medicia-${var.environment}-pdf-extractor"
-  # La app solo ofrece PDF y SHD cuando el host corre el extractor.
+  # La app solo ofrece PDF, SHD, E022 y HVI cuando el host corre el extractor.
   pdf_environment = local.has_extractor ? merge(
     {
       PDF_EXTRACTION_ENDPOINT       = "http://127.0.0.1:8081/extract"
       PDF_EXTRACTION_ALLOW_LOOPBACK = "1"
     },
     var.shd_endpoint_arn == "" ? {} : { SHD_SAGEMAKER_ENDPOINT_NAME = split("/", var.shd_endpoint_arn)[1] },
+    var.e022_endpoint_arn == "" ? {} : { E022_SAGEMAKER_ENDPOINT_NAME = split("/", var.e022_endpoint_arn)[1] },
+    var.hvi_endpoint_arn == "" ? {} : { HVI_SAGEMAKER_ENDPOINT_NAME = split("/", var.hvi_endpoint_arn)[1] },
   ) : {}
   extractor_service = local.has_extractor ? templatefile("${path.module}/templates/medicia-extractor.service.tftpl", {
     region   = var.region
