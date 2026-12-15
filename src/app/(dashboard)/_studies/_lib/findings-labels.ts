@@ -35,15 +35,12 @@ export function heartLabel(key: FindingKey): string {
   return HEART_LABELS.get(key) ?? findingLabel(key);
 }
 
-// Nombres de los modelos propios en el informe integrado y aclaraciones que van junto a cada flecha.
+// Nombres de los modelos propios en el informe integrado.
 export const OWN_MODEL_LABELS = {
   shd: "Cardiopatía estructural moderada o mayor (SHD)",
   e022: "FEVI ≤45 % (E022)",
   hvi: "Hipertrofia, pared ≥ 13 mm (HVI)",
 } as const;
-export const RESEARCH_SCORE_NOTE =
-  "Puntuación de investigación, sin calibrar ni validar clínicamente: no es una probabilidad ni un diagnóstico.";
-export const SHD_SCORE_NOTE = "Puntuación de investigación sin calibrar: no es la probabilidad de tener la enfermedad.";
 
 // Aclaración del hallazgo compuesto, que se muestra junto a su nombre cuando se listan los doce.
 export const COMPOSITE_NOTE = "al menos uno de los otros once";

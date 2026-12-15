@@ -76,7 +76,7 @@ async function expectPartialReport(report: Locator): Promise<string> {
   await expect(report.getByText("Informe parcial", { exact: true })).toBeVisible({ timeout: RESULT_TIMEOUT });
   await expect(report.getByText(WAITING, { exact: true })).toHaveCount(0);
   await expect(report.getByText("E022: completado", { exact: true })).toBeVisible();
-  await expect(report.getByText(MINI_OMISSION, { exact: true })).toBeVisible();
+  await expect(report.getByText(MINI_OMISSION, { exact: true })).toHaveCount(0);
   await expect(report.getByText(/^EchoNext-Mini:/)).toHaveCount(0);
   await expect(report.getByText("Pedido por: El propio paciente", { exact: true })).toBeVisible();
   await expect(report.getByText("Son posibles hallazgos de apoyo clínico, no un diagnóstico, y requieren la evaluación de un profesional.", { exact: true })).toBeVisible();

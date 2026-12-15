@@ -35,10 +35,11 @@ describe("informe único sin fusionar modelos", () => {
     expect(within(section).getByText(/version-synthetic/)).toBeTruthy();
     expect(within(section).getByText(/prep-synthetic/)).toBeTruthy();
     expect(within(section).getByText("Puntuación: 0,7234")).toBeTruthy();
-    expect(within(section).getByText(/Puntuación de investigación, sin calibrar ni validar clínicamente: no es una probabilidad ni un diagnóstico/)).toBeTruthy();
+    expect(within(section).getByText(/Es la estimación de un modelo de investigación sin calibrar/)).toBeTruthy();
+    expect(within(section).queryByText(/Puntuación de investigación/)).toBeNull();
     expect(within(section).getAllByText("No disponible")).toHaveLength(2);
     expect(screen.queryByRole("region", { name: "Función ventricular" })).toBeNull();
-    expect(screen.getByText(/EchoNext-Mini no disponible \(NOT_AVAILABLE\). No se ejecutó./)).toBeTruthy();
+    expect(screen.queryByText(/NOT_AVAILABLE/)).toBeNull();
     expect(screen.getByText(PROFESSIONAL_WARNING)).toBeTruthy();
     expect(screen.queryByText(/Son probabilidades estimadas/)).toBeNull();
     expect(container.textContent).not.toMatch(/PRIVATE|72,34|FEVI del paciente|normal|diagnóstico confirmado/);
@@ -48,7 +49,7 @@ describe("informe único sin fusionar modelos", () => {
     render(<UnifiedReport report={publication("FAILED")} />);
     expect(screen.getByText("No se obtuvo un resultado válido.")).toBeTruthy();
     expect(screen.getByText(/E022: falló/)).toBeTruthy();
-    expect(screen.getByText(/EchoNext-Mini no disponible/)).toBeTruthy();
+    expect(screen.queryByText(/NOT_AVAILABLE/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Función ventricular" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Resultado del análisis" })).toBeNull();
     expect(screen.queryByText(/Puntuación de investigación/)).toBeNull();
@@ -70,7 +71,6 @@ describe("informe único sin fusionar modelos", () => {
     expect(screen.getAllByText(/Cardiopatía estructural/).length).toBeGreaterThan(0);
     const mini = within(section).getByRole("group", { name: "Probabilidad estimada de posible FEVI ≤45 %" });
     expect(within(mini).getByText(PROBABILITY_WARNING)).toBeTruthy();
-    expect(within(own).getByText(/E022 completa internamente los datos ausentes/)).toBeTruthy();
     expect(within(own).queryByText(PROBABILITY_WARNING)).toBeNull();
     expect(screen.getByText(PROFESSIONAL_WARNING)).toBeTruthy();
   });

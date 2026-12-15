@@ -34,7 +34,7 @@ function Arrow({ offset, delay }: { offset: number; delay: number }) {
     <svg
       aria-hidden="true"
       viewBox={`0 0 96 ${ROW_HEIGHT}`}
-      className="hidden h-24 w-24 shrink-0 self-center overflow-visible @min-[33rem]:block"
+      className="hidden h-24 w-24 shrink-0 self-center overflow-visible @min-[30rem]:block"
     >
       <path
         d={`M 0 ${startY} C 44 ${startY}, 52 ${endY}, 86 ${endY}`}
@@ -59,7 +59,7 @@ function Callout({ indicator, delay }: { indicator: HeartIndicator; delay: numbe
 
   return (
     <div
-      className="flex w-full min-w-0 max-w-md animate-callout-in self-center flex-col gap-2 rounded-panel border border-primary/40 bg-card px-5 py-3 shadow-[0_10px_30px_-14px_var(--primary)] motion-reduce:animate-none @min-[33rem]:flex-1"
+      className="flex w-full min-w-0 max-w-md animate-callout-in self-center flex-col gap-2 rounded-panel border border-primary/40 bg-card px-5 py-3 shadow-[0_10px_30px_-14px_var(--primary)] motion-reduce:animate-none @min-[30rem]:flex-1"
       style={{ animationDelay: `${1 + delay}s` }}
     >
       <div className="flex items-center justify-between gap-4">
@@ -103,11 +103,11 @@ export function StructuralHeartCard({ idPrefix, indicators, children }: {
 
   return (
     <div className="@container flex flex-col gap-5 rounded-panel border border-primary/30 bg-primary/[0.04] p-4 sm:p-5">
-      <div className="flex flex-col items-center gap-5 py-2 @min-[33rem]:flex-row @min-[33rem]:justify-center @min-[33rem]:gap-0">
+      <div className="flex flex-col items-center gap-5 py-2 @min-[30rem]:flex-row @min-[30rem]:justify-center @min-[30rem]:gap-0">
         <AnalysisHeart idPrefix={idPrefix} />
-        <ul className="flex w-full min-w-0 flex-col items-center gap-3 @min-[33rem]:-ml-16 @min-[33rem]:w-[26rem] @min-[33rem]:shrink @min-[33rem]:items-stretch @min-[33rem]:gap-3">
+        <ul className="flex w-full min-w-0 flex-col items-center gap-3 @min-[30rem]:-ml-16 @min-[30rem]:w-[26rem] @min-[30rem]:shrink @min-[30rem]:items-stretch @min-[30rem]:gap-3">
           {indicators.map((indicator, index) => (
-            <li key={indicator.id} className="flex w-full min-w-0 items-stretch justify-center @min-[33rem]:min-h-24 @min-[33rem]:justify-start">
+            <li key={indicator.id} className="flex w-full min-w-0 items-stretch justify-center @min-[30rem]:min-h-24 @min-[30rem]:justify-start">
               <Arrow offset={center - index} delay={index * 0.25} />
               <Callout indicator={indicator} delay={index * 0.25} />
             </li>

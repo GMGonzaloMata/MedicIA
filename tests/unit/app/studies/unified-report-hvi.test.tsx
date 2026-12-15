@@ -25,12 +25,12 @@ function publication({ e022 = false, hviFailed = false, withHvi = true } = {}) {
 }
 
 describe("HVI en el informe integrado", () => {
-  it("muestra la puntuación como posible hipertrofia (pared ≥ 13 mm) en su flecha, con la aclaración de sin calibrar y sin diagnóstico", () => {
+  it("muestra la puntuación como posible hipertrofia (pared ≥ 13 mm) en su flecha, con el aviso general de sin calibrar y sin diagnóstico", () => {
     const { container } = render(<UnifiedReport report={publication()} />);
     const section = screen.getByRole("region", { name: REGION });
     expect(within(section).getByRole("meter", { name: `${HVI_TITLE}: 4,6 %` })).toBeTruthy();
-    expect(within(section).getByText(/Puntuación de investigación, sin calibrar ni validar clínicamente: no es una probabilidad ni un diagnóstico/)).toBeTruthy();
-    expect(within(section).getByText("HVI completa los datos ausentes, salvo el sexo: sin sexo no se calcula la puntuación.")).toBeTruthy();
+    expect(within(section).getByText(/Es la estimación de un modelo de investigación sin calibrar/)).toBeTruthy();
+    expect(within(section).queryByText(/Puntuación de investigación/)).toBeNull();
     expect(within(section).getByText(/HVI · hvi-combined · versión version-synthetic/)).toBeTruthy();
     expect(within(section).getByText("Puntuación: 0,0457")).toBeTruthy();
     expect(section.textContent).not.toMatch(/umbral|alerta|diagnóstico de hipertrofia/);
@@ -68,13 +68,13 @@ describe("HVI en el informe integrado", () => {
     expect(screen.queryByText(/HVI: /)).toBeNull();
   });
 
-  it("HVI no disponible figura en las notas de cobertura y no se simula", () => {
+  it("HVI no disponible figura como «No disponible» en su flecha y no se simula", () => {
     const base = createUnifiedReport({ analysisId: "a", studyId: "s", requestedByUserId: "u", requestedAt: AT,
       capabilities: { echonext: { status: "NOT_AVAILABLE", reason: "X" }, e022: { status: "AVAILABLE" }, hvi: { status: "NOT_AVAILABLE", reason: "HVI_NOT_CONFIGURED" } } });
     const report = publishUnifiedReport({ ...base, components: { e022: { analysisId: "a", status: "COMPLETED", startedAt: AT, finishedAt: AT, failureCode: null,
       modelName: "e022-combined", modelVersion: "v", preprocessingReference: "p", result: { target: "lvef_lte_45", score: 0.5 } } } });
     render(<UnifiedReport report={report} />);
-    expect(screen.getByText(/HVI no disponible \(NOT_AVAILABLE\)/)).toBeTruthy();
+    expect(screen.queryByText(/NOT_AVAILABLE/)).toBeNull();
     const section = screen.getByRole("region", { name: REGION });
     expect(within(section).queryByRole("meter", { name: /HVI/ })).toBeNull();
     expect(within(section).getAllByText("No disponible")).toHaveLength(2);

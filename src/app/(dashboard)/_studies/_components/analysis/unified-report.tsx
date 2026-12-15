@@ -2,7 +2,7 @@ import type { UnifiedReportPublication } from "@/modules/analyses/domain/unified
 import { FINDING_KEYS } from "@/modules/analyses/domain/findings";
 
 import { ANALYSIS_FAILURE_MESSAGES, ANALYSIS_MESSAGES, formatAnalysisDate, formatPercent } from "../../_lib/analysis-messages";
-import { COMPOSITE_NOTE, findingLabel, OWN_MODEL_LABELS, RESEARCH_SCORE_NOTE, SHD_SCORE_NOTE } from "../../_lib/findings-labels";
+import { COMPOSITE_NOTE, findingLabel, OWN_MODEL_LABELS } from "../../_lib/findings-labels";
 import { AnalysisDisclaimer } from "./analysis-disclaimer";
 import { StructuralHeartCard, type HeartIndicator } from "./structural-heart-card";
 
@@ -19,7 +19,7 @@ const shdFieldLabels = {
 } as const;
 const scoreFormat = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 6 });
 const professionalWarning = "Son posibles hallazgos de apoyo clínico, no un diagnóstico, y requieren la evaluación de un profesional.";
-const shdWarning = "Es la estimación de un modelo de investigación sin calibrar: el porcentaje no es la probabilidad de tener la enfermedad. Es un posible hallazgo de apoyo clínico, no un diagnóstico, y requiere la evaluación de un profesional.";
+const researchWarning = "Es la estimación de un modelo de investigación sin calibrar: el porcentaje no es la probabilidad de tener la enfermedad. Es un posible hallazgo de apoyo clínico, no un diagnóstico, y requiere la evaluación de un profesional.";
 
 type Published = Extract<UnifiedReportPublication, { coverage: "COMPLETE" | "PARTIAL" }>;
 type Contribution = Published["contributions"][number];
@@ -89,9 +89,9 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
   // Los modelos propios van en un solo corazón con una flecha cada uno; el que no devolvió resultado queda «No disponible».
   const ownModels = Boolean(shd || e022 || hvi);
   const ownIndicators: HeartIndicator[] = [
-    { id: "shd", label: OWN_MODEL_LABELS.shd, value: shd?.component === "shd" ? shd.execution.result.score : null, note: SHD_SCORE_NOTE },
-    { id: "e022", label: OWN_MODEL_LABELS.e022, value: e022?.component === "e022" ? e022.execution.result.score : null, note: RESEARCH_SCORE_NOTE },
-    { id: "hvi", label: OWN_MODEL_LABELS.hvi, value: hvi?.component === "hvi" ? hvi.execution.result.score : null, note: RESEARCH_SCORE_NOTE },
+    { id: "shd", label: OWN_MODEL_LABELS.shd, value: shd?.component === "shd" ? shd.execution.result.score : null },
+    { id: "e022", label: OWN_MODEL_LABELS.e022, value: e022?.component === "e022" ? e022.execution.result.score : null },
+    { id: "hvi", label: OWN_MODEL_LABELS.hvi, value: hvi?.component === "hvi" ? hvi.execution.result.score : null },
   ];
   const miniStructuralIndicator = miniStructural && mini?.component === "echonext" ? (
     <StructuralIndicator id="echonext-structural" model="echonext" title="Probabilidad estimada de posible cardiopatía estructural"
@@ -115,14 +115,6 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
         })}
       </div>
     </>
-  );
-  const coverageNotes = (
-    <aside aria-label="Completitud del informe" className="text-sm text-muted">
-      {(["echonext", "e022", "shd", "hvi"] as const).map((component) => report.capabilities[component]?.status === "NOT_AVAILABLE"
-        ? <p key={component}>{names[component]} no disponible (NOT_AVAILABLE). No se ejecutó. Esto no equivale a un hallazgo negativo.</p>
-        : null)}
-      {report.coverage === "PARTIAL" ? <p>El informe incluye solo las contribuciones válidas. La información ausente no se reemplaza por ceros.</p> : null}
-    </aside>
   );
 
   return (
@@ -151,7 +143,7 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
           {ownModels ? (
             <section aria-labelledby="own-models-title" className="flex flex-col gap-4">
               <h3 id="own-models-title" className="font-semibold">{ANALYSIS_MESSAGES.resultTitle}</h3>
-              {shd ? <p className="rounded-control border border-border bg-elevated px-3 py-2 text-sm text-foreground">{shdWarning}</p> : null}
+              <p className="rounded-control border border-border bg-elevated px-3 py-2 text-sm text-foreground">{researchWarning}</p>
               <p className="text-sm text-muted">Indicadores independientes. Cada uno proviene de un modelo distinto y no se combinan.</p>
               <StructuralHeartCard idPrefix="own-models" indicators={ownIndicators}>
                 {missingFields.length > 0 ? (
@@ -159,8 +151,6 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
                     Datos no utilizados por SHD (ausentes o fuera de rango): {missingFields.map((field) => shdFieldLabels[field]).join(", ")}. El modelo los completa internamente.
                   </p>
                 ) : null}
-                {e022 ? <p className="text-sm text-muted">E022 completa internamente los datos ausentes.</p> : null}
-                {hvi ? <p className="text-sm text-muted">HVI completa los datos ausentes, salvo el sexo: sin sexo no se calcula la puntuación.</p> : null}
                 <details className="text-sm text-muted">
                   <summary className="w-fit cursor-pointer rounded-control font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">Detalles de los modelos</summary>
                   <div className="mt-2 space-y-2">
@@ -200,7 +190,6 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
           ) : null}
         </>
       ) : null}
-      {onlyShd ? null : coverageNotes}
     </div>
   );
 }
