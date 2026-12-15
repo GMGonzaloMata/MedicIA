@@ -8,13 +8,14 @@ import {
   ANALYSIS_MESSAGES,
   formatPercent,
 } from "@/app/(dashboard)/_studies/_lib/analysis-messages";
-import { COMPOSITE_DESCRIPTION, findingLabel } from "@/app/(dashboard)/_studies/_lib/findings-labels";
+import { COMPOSITE_DESCRIPTION, findingLabel, heartLabel } from "@/app/(dashboard)/_studies/_lib/findings-labels";
 import type { AnalysisResult as AnalysisResultView, AnalysisSummary } from "@/modules/analyses/domain/analysis";
 import { FINDING_KEYS, orderProbabilities } from "@/modules/analyses/domain/findings";
 
 import { sampleProbabilities } from "../../../support/analysis-fixtures";
 
 const SHD_VALUE = 0.617;
+const LVWT_VALUE = 0.1;
 
 const RESULT: AnalysisResultView = {
   id: "a1",
@@ -29,30 +30,67 @@ const RESULT: AnalysisResultView = {
     ...sampleProbabilities(),
     ...Object.fromEntries([
       ["lvef_lte_45", 0.234],
+      ["lvwt_gte_13", LVWT_VALUE],
+      ["shd", SHD_VALUE],
+    ]),
+  }),
+};
+
+const RESULT_WITH_HIDDEN: AnalysisResultView = {
+  ...RESULT,
+  probabilities: orderProbabilities({
+    ...sampleProbabilities(),
+    ...Object.fromEntries([
+      ["lvef_lte_45", 0.234],
+      ["lvwt_gte_13", LVWT_VALUE],
+      ["aortic_stenosis", 0.876],
       ["shd", SHD_VALUE],
     ]),
   }),
 };
 
 describe("resultado del análisis", () => {
-  it("muestra solo la probabilidad de cardiopatía estructural, escrita y con barra, y explica qué abarca", () => {
+  it("muestra las tres variables, cada una escrita y con barra, y explica qué abarca el compuesto", () => {
     const { container } = render(<AnalysisResult result={RESULT} />);
 
-    expect(container.textContent).toContain(findingLabel("shd"));
+    expect(container.textContent).toContain(heartLabel("shd"));
     expect(container.textContent).toContain(formatPercent(SHD_VALUE));
+    expect(container.textContent).toContain(`${heartLabel("lvef_lte_45")}${formatPercent(0.234)}`);
+    expect(container.textContent).toContain(`${heartLabel("lvwt_gte_13")}${formatPercent(LVWT_VALUE)}`);
     expect(container.textContent).toContain(COMPOSITE_DESCRIPTION);
     expect(formatPercent(0.5)).toBe("50,0 %");
   });
 
-  it("no muestra los otros once hallazgos ni sus valores", () => {
-    const { container } = render(<AnalysisResult result={RESULT} />);
+  it("no muestra los otros nueve hallazgos ni sus valores", () => {
+    const { container } = render(<AnalysisResult result={RESULT_WITH_HIDDEN} />);
 
-    for (const key of FINDING_KEYS.filter((item) => item !== "shd")) {
+    for (const key of FINDING_KEYS.filter((item) => !["shd", "lvef_lte_45", "lvwt_gte_13"].includes(item))) {
       expect(container.textContent, key).not.toContain(findingLabel(key));
     }
-    // El valor distintivo de otro hallazgo no aparece en el HTML.
-    expect(container.innerHTML).not.toContain("23,4");
-    expect(container.innerHTML).not.toContain("23.4");
+    // El valor distintivo de un hallazgo no mostrado no aparece en el HTML.
+    expect(container.innerHTML).not.toContain("87,6");
+    expect(container.innerHTML).not.toContain("87.6");
+  });
+
+  it("si falta una de las tres variables, esa flecha queda «No disponible» y no se inventa un valor", () => {
+    const partial: AnalysisResultView = {
+      ...RESULT,
+      probabilities: RESULT.probabilities.filter((item) => item.key !== "lvef_lte_45"),
+    };
+    const { container } = render(<AnalysisResult result={partial} />);
+
+    expect(screen.getAllByRole("meter")).toHaveLength(2);
+    expect(container.textContent).toContain(`${heartLabel("lvef_lte_45")}No disponible`);
+  });
+
+  it("muestra los tres en el mismo orden fijo sin importar los valores", () => {
+    render(<AnalysisResult result={RESULT} />);
+
+    expect(screen.getAllByRole("meter").map((meter) => meter.getAttribute("aria-label"))).toEqual([
+      `${heartLabel("shd")}: 61,7 %`,
+      `${heartLabel("lvef_lte_45")}: 23,4 %`,
+      `${heartLabel("lvwt_gte_13")}: ${formatPercent(LVWT_VALUE)}`,
+    ]);
   });
 
   it("la barra es un medidor accesible con su valor", () => {
@@ -60,11 +98,11 @@ describe("resultado del análisis", () => {
 
     const meters = screen.getAllByRole("meter");
 
-    expect(meters).toHaveLength(1);
+    expect(meters).toHaveLength(3);
     expect(meters[0]?.getAttribute("aria-valuemin")).toBe("0");
     expect(meters[0]?.getAttribute("aria-valuemax")).toBe("100");
     expect(meters[0]?.getAttribute("aria-valuenow")).toBe("61.7");
-    expect(meters[0]?.getAttribute("aria-label")).toBe(`${findingLabel("shd")}: 61,7 %`);
+    expect(meters[0]?.getAttribute("aria-label")).toBe(`${heartLabel("shd")}: 61,7 %`);
     expect((meters[0]?.firstElementChild as HTMLElement).style.width).toBe("61.7%");
   });
 

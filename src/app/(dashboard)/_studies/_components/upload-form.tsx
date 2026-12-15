@@ -27,7 +27,7 @@ export function UploadForm({ patientId, maxBytes, framed = true }: UploadFormPro
   const [format, setFormat] = useState<UploadFormat>("PDF");
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="study-format" className="font-label text-sm font-medium text-foreground">Formato del archivo</label>
         <select id="study-format" value={format} onChange={(event) => setFormat(event.target.value === "NPZ" ? "NPZ" : "PDF")} className={controlClassName}>

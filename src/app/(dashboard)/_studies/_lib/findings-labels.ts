@@ -24,10 +24,31 @@ export function findingLabel(key: FindingKey): string {
   return FINDING_LABELS.get(key) ?? key;
 }
 
+// Nombres con que las flechas del corazón presentan las tres variables que se muestran: siempre como posible hallazgo.
+const HEART_LABELS = new Map<FindingKey, string>([
+  ["shd", "Cardiopatía estructural"],
+  ["lvef_lte_45", "Fracción de eyección del ventrículo izquierdo de 45 % o menos"],
+  ["lvwt_gte_13", "Engrosamiento de la pared del ventrículo izquierdo (13 mm o más)"],
+]);
+
+export function heartLabel(key: FindingKey): string {
+  return HEART_LABELS.get(key) ?? findingLabel(key);
+}
+
+// Nombres de los modelos propios en el informe integrado y aclaraciones que van junto a cada flecha.
+export const OWN_MODEL_LABELS = {
+  shd: "Cardiopatía estructural moderada o mayor (SHD)",
+  e022: "FEVI ≤45 % (E022)",
+  hvi: "Hipertrofia, pared ≥ 13 mm (HVI)",
+} as const;
+export const RESEARCH_SCORE_NOTE =
+  "Puntuación de investigación, sin calibrar ni validar clínicamente: no es una probabilidad ni un diagnóstico.";
+export const SHD_SCORE_NOTE = "Puntuación de investigación sin calibrar: no es la probabilidad de tener la enfermedad.";
+
 // Aclaración del hallazgo compuesto, que se muestra junto a su nombre cuando se listan los doce.
 export const COMPOSITE_NOTE = "al menos uno de los otros once";
 
 // Qué abarca el compuesto cuando es lo único que se muestra (pantalla del estudio): se nombran los grupos de
 // hallazgos que el modelo estima, sin mostrar sus valores.
 export const COMPOSITE_DESCRIPTION =
-  "Probabilidad estimada de que haya al menos un posible hallazgo estructural del corazón: fracción de eyección del ventrículo izquierdo reducida, engrosamiento de su pared, alteraciones moderadas o mayores de las válvulas, derrame pericárdico, función reducida del ventrículo derecho o presión pulmonar elevada.";
+  "Sobre la cardiopatía estructural: probabilidad estimada de que haya al menos un posible hallazgo estructural del corazón: fracción de eyección del ventrículo izquierdo reducida, engrosamiento de su pared, alteraciones moderadas o mayores de las válvulas, derrame pericárdico, función reducida del ventrículo derecho o presión pulmonar elevada.";
