@@ -1,6 +1,6 @@
 # Pruebas del catálogo de modelos en el entorno dev (specs/004-infra-sagemaker-modelos/contracts/model-catalog.md).
 # Corren en modo plan con un proveedor simulado: no necesitan credenciales de AWS ni crean recursos.
-# El catálogo real tiene tres entradas, echonext-mini, shd y e022, apagadas. Las entradas de ejemplo solo viven en estas pruebas.
+# El catálogo real tiene cuatro entradas, echonext-mini, shd, e022 y hvi, apagadas. Las entradas de ejemplo solo viven en estas pruebas.
 
 mock_provider "aws" {}
 
@@ -25,10 +25,10 @@ run "echonext_mini_apagado_por_defecto" {
   command = plan
 
   assert {
-    condition = length(module.model_endpoints.model_names) == 3 && alltrue([
-      for prefijo in ["medicia-dev-echonext-mini-", "medicia-dev-shd-", "medicia-dev-e022-"] : anytrue([for n in module.model_endpoints.model_names : startswith(n, prefijo)])
+    condition = length(module.model_endpoints.model_names) == 4 && alltrue([
+      for prefijo in ["medicia-dev-echonext-mini-", "medicia-dev-shd-", "medicia-dev-e022-", "medicia-dev-hvi-"] : anytrue([for n in module.model_endpoints.model_names : startswith(n, prefijo)])
     ])
-    error_message = "El catálogo del entorno debe tener exactamente tres modelos: echonext-mini, shd y e022."
+    error_message = "El catálogo del entorno debe tener exactamente cuatro modelos: echonext-mini, shd, e022 y hvi."
   }
 
   assert {
@@ -83,6 +83,12 @@ run "repositorio_de_imagenes_conectado" {
     condition = (startswith(var.models["e022"].image_uri, "${module.e022_registry.repository_url}:") &&
     var.models["e022"].model_data_key == "e022/${var.models["e022"].model_version}/model.tar.gz" && !var.models["e022"].enabled)
     error_message = "E022 debe salir de su repositorio, con la versión en la clave del artefacto y apagado."
+  }
+
+  assert {
+    condition = (startswith(var.models["hvi"].image_uri, "${module.hvi_registry.repository_url}:") &&
+    var.models["hvi"].model_data_key == "hvi/${var.models["hvi"].model_version}/model.tar.gz" && !var.models["hvi"].enabled)
+    error_message = "HVI debe salir de su repositorio, con la versión en la clave del artefacto y apagado."
   }
 
   assert {

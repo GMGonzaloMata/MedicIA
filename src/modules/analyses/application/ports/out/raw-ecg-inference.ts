@@ -21,7 +21,7 @@ type RawEcgCapability =
   | Readonly<{ status: "NOT_AVAILABLE"; reason: string }>;
 
 export type RawEcgCapabilities = Readonly<
-  Record<Exclude<IntegratedAnalysisComponent, "shd">, RawEcgCapability> & { shd?: RawEcgCapability }
+  Record<Exclude<IntegratedAnalysisComponent, "shd" | "hvi">, RawEcgCapability> & { shd?: RawEcgCapability; hvi?: RawEcgCapability }
 >;
 
 export interface RawEcgInference {

@@ -49,7 +49,8 @@ const reply = (component: keyof typeof results) => ({ component, modelName: `${c
 
 async function run(capabilities: RawEcgCapabilities, fail?: ModelInferenceError) {
   const extraction = await createFakePdfExtraction().extract({ bytes: new TextEncoder().encode("%PDF-synthetic"), signal: new AbortController().signal });
-  const predict = vi.fn(async ({ component }: { component: keyof typeof results }) => {
+  const predict = vi.fn(async ({ component: requested }: { component: string }) => {
+    const component = requested as keyof typeof results;
     if (fail && component === "shd") throw fail;
     return reply(component) as unknown;
   });

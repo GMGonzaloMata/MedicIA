@@ -176,6 +176,9 @@ El padre establece únicamente configuración sintética del proceso; no leer/mo
 | `E022_INFERENCE_ENDPOINT` | URL fija del modelo `/invocations`, puerto local 18080; sin query, fragmento ni userinfo. |
 | `E022_MODEL_SHA256` | Pin exacto del model.tar.gz de arriba; establecer solo después de verificar/importar el artefacto. |
 | `E022_PREPROCESSING_SHA256` | Pin exacto de inference.py de arriba, no versión inventada. |
+| `HVI_INFERENCE_ENDPOINT` | Opcional (017): URL fija del servicio local de HVI (`hvi-local` de `medicia-ml`), `/invocations`, sin query, fragmento ni userinfo. Exclusiva con `HVI_SAGEMAKER_ENDPOINT_NAME`. |
+| `HVI_MODEL_SHA256` | Pin del `model.tar.gz` de HVI: `20b0b768522670d2cc41ded2e392189d28ea6234d022346e4ae862b627e8e53a`. |
+| `HVI_PREPROCESSING_SHA256` | Pin del preprocesamiento de HVI: `4d8e3229cea05a618fa099f2c424c3b26f3e6089e66a46f090de2a05569043a7`. |
 | `PDF_E022_LOCAL_SYNTHETIC` | Selección explícita `1` para permitir HTTP de loopback en este entorno sintético. |
 | `NODE_ENV` | Solo development/test permite la excepción HTTP; producción mantiene HTTPS. |
 

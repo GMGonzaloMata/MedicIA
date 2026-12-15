@@ -6,7 +6,7 @@ import { COMPOSITE_NOTE, findingLabel } from "../../_lib/findings-labels";
 import { AnalysisDisclaimer } from "./analysis-disclaimer";
 import { StructuralHeartCard } from "./structural-heart-card";
 
-const names = { echonext: "EchoNext-Mini", e022: "E022", shd: "SHD" } as const;
+const names = { echonext: "EchoNext-Mini", e022: "E022", shd: "SHD", hvi: "HVI" } as const;
 const progressLabels = { PENDING: "pendiente", PROCESSING: "procesando", COMPLETED: "completado", FAILED: "falló" } as const;
 // Las claves son los nombres de las variables del modelo.
 const shdFieldLabels = {
@@ -82,14 +82,15 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
   const mini = contributions.find((item) => item.component === "echonext");
   const e022 = contributions.find((item) => item.component === "e022");
   const shd = contributions.find((item) => item.component === "shd");
+  const hvi = contributions.find((item) => item.component === "hvi");
   // Un informe anterior a SHD se ve como siempre: su compuesto de EchoNext-Mini queda en la lista.
   const structuralSection = Boolean(shd) || (mini !== undefined && report.capabilities.shd !== undefined);
   const missingFields = shd?.component === "shd" ? shd.execution.result.missingFields : [];
   const requester = published ? report.requestedBy : undefined;
   const requesterLabel = requester?.kind === "PATIENT" ? ANALYSIS_MESSAGES.requestedByPatient : requester?.fullName;
-  const modelKeys = ["e022", "echonext", "shd"] as const;
+  const modelKeys = ["e022", "echonext", "shd", "hvi"] as const;
   // Con SHD como único resultado no se muestran los datos del pedido (están en el historial) ni la cobertura.
-  const onlyShd = Boolean(shd) && !mini && !e022;
+  const onlyShd = Boolean(shd) && !mini && !e022 && !hvi;
   const requestDetails = (
     <>
       <p className="font-label text-sm text-muted">Pedido {report.analysisId} · {formatAnalysisDate(new Date(report.requestedAt))}</p>
@@ -104,7 +105,7 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
   );
   const coverageNotes = (
     <aside aria-label="Completitud del informe" className="text-sm text-muted">
-      {(["echonext", "e022", "shd"] as const).map((component) => report.capabilities[component]?.status === "NOT_AVAILABLE"
+      {(["echonext", "e022", "shd", "hvi"] as const).map((component) => report.capabilities[component]?.status === "NOT_AVAILABLE"
         ? <p key={component}>{names[component]} no disponible (NOT_AVAILABLE). No se ejecutó. Esto no equivale a un hallazgo negativo.</p>
         : null)}
       {report.coverage === "PARTIAL" ? <p>El informe incluye solo las contribuciones válidas. La información ausente no se reemplaza por ceros.</p> : null}
@@ -136,6 +137,17 @@ export function UnifiedReport({ report }: { report: UnifiedReportPublication }) 
                     execution={e022.execution} note="Es una puntuación de investigación, no un valor de FEVI ni una probabilidad clínicamente calibrada."
                     detail="El modelo completa internamente los datos ausentes." />
                 ) : null}
+              </div>
+            </section>
+          ) : null}
+          {hvi?.component === "hvi" ? (
+            <section aria-labelledby="wall-title" className="flex flex-col gap-4 rounded-card border border-border bg-panel p-4 sm:p-6">
+              <h3 id="wall-title" className="text-lg font-semibold">Grosor de la pared ventricular</h3>
+              <p className="text-sm text-muted">Indicador de posible hipertrofia (pared ≥ 13 mm). No es un diagnóstico de hipertrofia ventricular ni una medida de masa indexada.</p>
+              <div className="grid min-w-0 gap-6 sm:grid-cols-2">
+                <Indicator id="hvi" model="hvi" title="Puntuación de investigación para posible hipertrofia (pared ≥ 13 mm)" value={scoreFormat.format(hvi.execution.result.score)}
+                  execution={hvi.execution} note="Es una puntuación exploratoria, sin calibrar y sin validación clínica: no es una probabilidad ni un valor de grosor."
+                  detail="El modelo completa los datos ausentes, salvo el sexo: sin sexo no se calcula la puntuación." />
               </div>
             </section>
           ) : null}
