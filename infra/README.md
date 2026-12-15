@@ -64,7 +64,7 @@ Gate económico humano antes de ejecutar: completar precios/fechas y total, pres
 - Rol/perfil reservado `medicia-dev-demo-web`, límite `medicia-dev-demo-boundary`. Solo ese rol puede crearse/modificarse con el límite nuevo; un Deny impide asignarle el genérico o ninguno, y el Deny heredado impide quitar límites. PassRole solo a ese ARN y a `ec2.amazonaws.com`. demo-host debe crear el trust exclusivo EC2 y la política efectiva equivalente; el límite por sí solo **no concede** permisos y bootstrap no crea el rol.
 - Todos los recursos EC2/red nuevos, incluidos volúmenes, ENI y reglas SG, deben llevar `Deployment=ec2-rds-demo` desde su creación. Se separan recursos nuevos (RequestTag) y existentes (ResourceTag) en APIs multi-resource. RunInstances requiere AMI exacta aprobada mediante `demo_ami_arn`, tipo t3.small, IMDSv2 y perfil exacto; `null` no autoriza ninguna imagen. No hay límite IAM de cantidad de recursos/costo: revisar siempre el plan; las actualizaciones de atributos EC2 siguen limitadas a recursos etiquetados demo.
 - RDS se limita a nombres `medicia-dev-demo*` de DB, parameter/subnet groups y snapshots. Estos prefijos quedan reservados para la demo; comprobar que no pertenezcan a otro proyecto antes de ejecutar. Los módulos posteriores deben fijar capacidad/cifrado/protecciones; IAM no sustituye esas validaciones.
-- Releases: bucket `medicia-releases-dev-896618135592`, publicaciones solo `releases/*`. EC2 lee un solo objeto versionado aprobado; plan solo configuración del bucket. Nunca usar el bucket de estudios o el backend como distribución de releases.
+- Releases: bucket `medicia-releases-dev-<ID_DE_CUENTA>`, publicaciones solo `releases/*`. EC2 lee un solo objeto versionado aprobado; plan solo configuración del bucket. Nunca usar el bucket de estudios o el backend como distribución de releases.
 - Secretos runtime reservados `medicia-dev-demo/app` y `medicia-dev-demo/duckdns`. El primero contiene la configuración sensible de app (incluida conexión del usuario DB limitado), el segundo solo token DNS. Terraform administrará metadatos, nunca versiones/valores. Operador no recibe GetSecretValue, PutSecretValue ni UpdateSecret; **CreateSecret admite valores iniciales en la API**, restricción que IAM no permite separar en esa acción: no afirmar que la política impide ese uso. Las modificaciones de metadatos que requieran UpdateSecret se realizan por vía administrativa, no ampliando permisos silenciosamente.
 - `demo_runtime` comienza en `null`, sin permisos de app/inferencia/secretos/releases. Administrador proporciona después referencias **no valores** exactas: pool, los dos ARNs de secretos con sufijo real, clave release y uno o dos endpoints reales del entorno. No obtenerlas del estado por agente ni introducir referencias ficticias FEVI. El límite rechaza secretos master, otras cuentas/regiones, comodines y claves con traversal. Esta fase puede exigir actualizar bootstrap después de provisionar metadatos en dev, antes de arrancar runtime.
 - SSM agente: UpdateInstanceInformation sobre instancias demo etiquetadas; tres APIs de canales sin resource scope usan `*` justificado, OpenDataChannel se limita a sesiones de cuenta/región. No permisos del iniciador SSM, Parameter Store, master RDS o estado para EC2. El humano privilegiado prepara DB por su vía SSM separada; operador/plan no ganan sesiones con acceso indirecto a datos.
@@ -97,14 +97,14 @@ $env:AWS_PROFILE = "medicia-dev"
 
 ## Requisitos previos de la cuenta
 
-- Cuenta `896618135592` en plan pago, con el presupuesto `medicia-dev-mensual` creado.
+- Cuenta `<ID_DE_CUENTA>` en plan pago, con el presupuesto `medicia-dev-mensual` creado.
 - Usuario `terraform-dev` con MFA y el perfil `medicia-dev` configurado en `sa-east-1`.
 - La cuenta raíz con MFA y sin claves de acceso.
 - Terraform 1.15.x instalado.
 
 Comprobaciones de solo lectura, antes de crear nada:
 
-- `aws sts get-caller-identity` muestra la cuenta `896618135592` y el usuario `terraform-dev`, no la raíz.
+- `aws sts get-caller-identity` muestra la cuenta `<ID_DE_CUENTA>` y el usuario `terraform-dev`, no la raíz.
 - `aws iam get-account-summary --query "SummaryMap.AccountMFAEnabled"` devuelve `1`.
 - En la consola, la página de credenciales de seguridad de la cuenta raíz no muestra claves de acceso.
 
@@ -232,7 +232,7 @@ COMMIT;
 
 Prepara el lugar donde van a vivir los modelos de IA, sin desplegar ninguno:
 
-- Un bucket privado, cifrado y versionado para los artefactos de los modelos (`medicia-models-dev-896618135592`).
+- Un bucket privado, cifrado y versionado para los artefactos de los modelos (`medicia-models-dev-<ID_DE_CUENTA>`).
 - Un rol de ejecución (`medicia-dev-sagemaker-execution`) que solo SageMaker puede asumir, con permiso de leer ese bucket, descargar la imagen de su repositorio de ECR y escribir sus registros, y con su propia política límite.
 - Un catálogo de modelos (la variable `models`) con una entrada, EchoNext-Mini (ver "Modelo EchoNext-Mini"). Cada punto de inferencia nace apagado.
 
@@ -256,8 +256,8 @@ Si se rompe el orden, los errores esperados son:
 El operador sube y lee artefactos, pero **no puede borrarlos directamente**: un artefacto puede ser costoso de reconseguir. Conserva el control de la configuración del ciclo de vida y de la política del bucket, así que ese cambio también pasa por la revisión. Con tu perfil `medicia-dev`:
 
 ```powershell
-aws s3 cp modelo.tar.gz s3://medicia-models-dev-896618135592/<nombre>/<version>/modelo.tar.gz
-aws s3 ls s3://medicia-models-dev-896618135592/<nombre>/
+aws s3 cp modelo.tar.gz s3://medicia-models-dev-<ID_DE_CUENTA>/<nombre>/<version>/modelo.tar.gz
+aws s3 ls s3://medicia-models-dev-<ID_DE_CUENTA>/<nombre>/
 ```
 
 - Un `aws s3 rm` falla con `AccessDenied`. Si hay que borrar un artefacto, lo hace un administrador. En un bucket versionado hay que borrar también las versiones y los marcadores de eliminación; en la consola de S3, activá "Mostrar versiones", marcá todo y elegí eliminar de forma permanente.
@@ -284,7 +284,7 @@ Sumar un modelo es agregar una entrada al valor por defecto de la variable `mode
 ```hcl
 default = {
   ecg-ejemplo = {
-    image_uri      = "896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-<nombre>:<versión>"
+    image_uri      = "<ID_DE_CUENTA>.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-<nombre>:<versión>"
     model_data_key = "ecg-ejemplo/1/model.tar.gz"
     model_version  = "1.0.0"
     instance_type  = "ml.t2.medium"   # opcional
@@ -362,16 +362,16 @@ El conjunto de datos EchoNext-Mini se usa desde tu máquina y nunca se sube a un
 3. **Empaquetar y subir el artefacto.** En `medicia-ml`, `scripts/package_artifacts.py` arma `model.tar.gz` (pesos, transformador de variables, parámetros de normalización y un manifiesto con las huellas). Subirlo a una carpeta con la versión:
 
    ```powershell
-   aws s3 cp <ruta>\model.tar.gz s3://medicia-models-dev-896618135592/echonext-mini/0.1.0/model.tar.gz --region sa-east-1
+   aws s3 cp <ruta>\model.tar.gz s3://medicia-models-dev-<ID_DE_CUENTA>/echonext-mini/0.1.0/model.tar.gz --region sa-east-1
    ```
 
 4. **Construir, probar y subir la imagen.** Desde `medicia-ml`, con Docker:
 
    ```powershell
    docker build --platform linux/amd64 --provenance=false --sbom=false --build-arg MODEL_VERSION=0.1.0 -t medicia-dev-echonext-mini:0.1.0 .
-   cmd /c "aws ecr get-login-password --region sa-east-1 | docker login --username AWS --password-stdin 896618135592.dkr.ecr.sa-east-1.amazonaws.com"
-   docker tag medicia-dev-echonext-mini:0.1.0 896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-echonext-mini:0.1.0
-   docker push 896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-echonext-mini:0.1.0
+   cmd /c "aws ecr get-login-password --region sa-east-1 | docker login --username AWS --password-stdin <ID_DE_CUENTA>.dkr.ecr.sa-east-1.amazonaws.com"
+   docker tag medicia-dev-echonext-mini:0.1.0 <ID_DE_CUENTA>.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-echonext-mini:0.1.0
+   docker push <ID_DE_CUENTA>.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-echonext-mini:0.1.0
    ```
 
    - **`--provenance=false --sbom=false` es obligatorio:** sin eso, Docker sube un índice de manifiestos en lugar de una imagen simple.
@@ -384,7 +384,7 @@ El conjunto de datos EchoNext-Mini se usa desde tu máquina y nunca se sube a un
 
 Antes de poner `enabled = true`, comprobá:
 
-- **El artefacto está en el bucket:** `aws s3api head-object --bucket medicia-models-dev-896618135592 --key echonext-mini/0.1.0/model.tar.gz --region sa-east-1`.
+- **El artefacto está en el bucket:** `aws s3api head-object --bucket medicia-models-dev-<ID_DE_CUENTA> --key echonext-mini/0.1.0/model.tar.gz --region sa-east-1`.
 - **La imagen está en el repositorio con la etiqueta del catálogo:** `aws ecr describe-images --repository-name medicia-dev-echonext-mini --image-ids imageTag=0.1.0 --region sa-east-1`.
 - **La cuota del tipo de cómputo está disponible** (`ml.t2.medium` para endpoint, cuota 30 el 2026-11-10). Repetir la comprobación si se cambia el tipo.
 - **No hay nada más encendido:** `aws sagemaker list-endpoints --region sa-east-1`.
@@ -415,7 +415,7 @@ El escaneo de ECR de la imagen `0.1.0` dio 0 críticas, 13 altas, 10 medias y 4 
 
 ## Bucket de estudios
 
-El bucket `medicia-studies-dev-896618135592` (módulo `study-storage`) guarda un objeto por estudio de ECG, con la clave `studies/<clínica>/<estudio>.ecg1`, que arma la aplicación en el servidor. Detalle y decisiones en [specs/006-carga-estudios-ecg/](../specs/006-carga-estudios-ecg/) (`research.md` R8 y `contracts/storage-and-permissions.md`).
+El bucket `medicia-studies-dev-<ID_DE_CUENTA>` (módulo `study-storage`) guarda un objeto por estudio de ECG, con la clave `studies/<clínica>/<estudio>.ecg1`, que arma la aplicación en el servidor. Detalle y decisiones en [specs/006-carga-estudios-ecg/](../specs/006-carga-estudios-ecg/) (`research.md` R8 y `contracts/storage-and-permissions.md`).
 
 ### Qué es y qué no es
 
@@ -442,9 +442,9 @@ El bucket `medicia-studies-dev-896618135592` (módulo `study-storage`) guarda un
 ### Comprobar que quedó bien
 
 ```powershell
-aws s3api get-public-access-block --bucket medicia-studies-dev-896618135592   # los cuatro valores en true
-aws s3api get-bucket-versioning --bucket medicia-studies-dev-896618135592      # sin estado: nunca se versionó
-aws s3api get-bucket-encryption --bucket medicia-studies-dev-896618135592      # AES256
+aws s3api get-public-access-block --bucket medicia-studies-dev-<ID_DE_CUENTA>   # los cuatro valores en true
+aws s3api get-bucket-versioning --bucket medicia-studies-dev-<ID_DE_CUENTA>      # sin estado: nunca se versionó
+aws s3api get-bucket-encryption --bucket medicia-studies-dev-<ID_DE_CUENTA>      # AES256
 ```
 
 Con las credenciales del operador, leer un objeto del bucket debe dar `AccessDenied`.
@@ -459,7 +459,7 @@ La aplicación analiza los estudios invocando el punto de inferencia de EchoNext
 
 ### Qué se concede
 
-- Acción: `sagemaker:InvokeEndpoint`. Recurso: `arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini`. Nada más de SageMaker: no puede crear, cambiar, listar ni borrar.
+- Acción: `sagemaker:InvokeEndpoint`. Recurso: `arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-echonext-mini`. Nada más de SageMaker: no puede crear, cambiar, listar ni borrar.
 - El ARN se arma por nombre, así que el permiso existe aunque el punto de inferencia esté apagado. Lo que cuesta es el punto encendido, no el permiso.
 - Dos lugares tienen que coincidir: la política `model-endpoint-invoke` del módulo `identity` (variable opcional `model_endpoint_arn`, que `environments/dev` rellena) y la sentencia `InvocarModelo` del techo `medicia-dev-boundary` en `infra/bootstrap/permissions-boundary.tf`. Sin una de las dos, la otra no tiene efecto.
 
@@ -530,7 +530,7 @@ Los permisos del rol de plan y del usuario de la aplicación nunca superan el l�
 
 **Qué agregó la base de SageMaker a la política del operador** (todo aplicado por un administrador):
 
-- Crear, configurar y borrar el bucket `medicia-models-dev-896618135592`, y leer toda su configuración. El borrado sigue protegido por `prevent_destroy`. No tiene acceso a otros buckets.
+- Crear, configurar y borrar el bucket `medicia-models-dev-<ID_DE_CUENTA>`, y leer toda su configuración. El borrado sigue protegido por `prevent_destroy`. No tiene acceso a otros buckets.
 - Subir y leer artefactos (`s3:PutObject`, `s3:GetObject` y `s3:GetObjectVersion`) en ese bucket. **No incluye `s3:DeleteObject`**, y un `Deny` lo refuerza: ni siquiera una sentencia en la política del bucket, que el operador puede escribir, le daría el borrado de objetos.
 - Crear el rol `medicia-dev-sagemaker-execution` y ponerle su política, solo si lleva el límite `medicia-dev-sagemaker-boundary`. Los demás roles `medicia-dev-*` siguen exigiendo `medicia-dev-boundary`.
 - El `Deny` que impide crear, editar o borrar políticas ahora incluye también `medicia-dev-sagemaker-boundary`.
@@ -550,7 +550,7 @@ El rol de plan de CI también ganó lecturas, y nada más: la configuración del
 
 **Qué agregó el bucket de estudios (006):**
 
-- El bucket `medicia-studies-dev-896618135592` se suma a las declaraciones que ya cubrían el de modelos: lectura y configuración, y crear, borrar y fijar política, bloqueo y propiedad.
+- El bucket `medicia-studies-dev-<ID_DE_CUENTA>` se suma a las declaraciones que ya cubrían el de modelos: lectura y configuración, y crear, borrar y fijar política, bloqueo y propiedad.
 - Un `Deny` (`NoLeerNiBorrarEstudios`) sobre `GetObject`, `GetObjectVersion`, `DeleteObject` y `DeleteObjectVersion` de los objetos de estudios: el operador crea el bucket pero no lee ni borra su contenido.
 - En `medicia-dev-boundary`, el permiso de la aplicación de guardar, leer y borrar objetos del prefijo `studies/` y de listar el bucket para ese prefijo. Son los únicos permisos de escritura de S3 del límite.
 - En el rol de plan, la lectura de la configuración del bucket de estudios (sin permisos sobre sus objetos; ver los límites conocidos de la sección «Bucket de estudios»).
@@ -582,7 +582,7 @@ El estado de `environments/dev` incluye el secreto del cliente de Cognito y la c
 aws sts get-caller-identity
 ```
 
-Debe mostrar la cuenta `896618135592` y el usuario `terraform-dev`. Si falla, renová las credenciales del perfil `medicia-dev` (`aws configure --profile medicia-dev`) y volvé a probar.
+Debe mostrar la cuenta `<ID_DE_CUENTA>` y el usuario `terraform-dev`. Si falla, renová las credenciales del perfil `medicia-dev` (`aws configure --profile medicia-dev`) y volvé a probar.
 
 **`plan` falla con `AccessDenied`.** Mirá la acción que indica el error y agregala a la política correspondiente (el operador, o el rol de plan si falla en CI). Para el operador, ver "Cambiar los permisos del operador".
 

@@ -11,7 +11,7 @@ Se hace sobre la demo con PDF (`DEPLOY-PDF-SHD.md`) y E022 (`DEPLOY-PDF-E022.md`
 - No cargues PDF de pacientes reales sin el plazo de conservación definido (constitución, principio VI).
 
 ```powershell
-$cuenta = "896618135592"
+$cuenta = "<ID_DE_CUENTA>"
 $registro = "$cuenta.dkr.ecr.sa-east-1.amazonaws.com"
 $hvi = "<carpeta con el model.tar.gz de HVI>"
 ```
@@ -76,10 +76,10 @@ demo_runtime = {
   # user_pool_arn y secret_arns: sin cambios
   release_key = "releases/demo-v6.tar.gz"
   model_endpoint_arns = [
-    "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini",
-    "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd",
-    "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-e022",
-    "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-hvi",
+    "arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-echonext-mini",
+    "arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-shd",
+    "arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-e022",
+    "arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-hvi",
   ]
   pdf_extractor = true
 }

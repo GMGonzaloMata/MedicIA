@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: En curso: 1 tarea abierta en tasks.md
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Feature Directory**: `specs/014-trazado-pdf-historial`
 

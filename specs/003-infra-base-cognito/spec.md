@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-09
 
-**Status**: En curso: 4 tareas abiertas en tasks.md
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Input**: User description: "Infraestructura base como código (carpeta `infra/` de este repositorio). Primera entrega: que el responsable del proyecto pueda crear y mantener, de forma reproducible y revisable, el entorno de desarrollo en AWS con el almacenamiento remoto, cifrado y con bloqueo, del estado de la infraestructura, y el servicio de identidad (grupo de usuarios de Amazon Cognito) configurado exactamente como exige el contrato de la funcionalidad 002, sin guardar secretos en el repositorio, con las reglas de la constitución v1.6.1 y con revisión automática en CI. Quedan fuera: S3 de estudios, RDS, EC2, SageMaker, el entorno de producción, el correo con SES y el dominio."
 

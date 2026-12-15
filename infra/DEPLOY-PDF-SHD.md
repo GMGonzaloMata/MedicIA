@@ -11,7 +11,7 @@ Se hace sobre la demo ya desplegada (`DEPLOY-DEMO.md`). Los comandos de Terrafor
 - No cargues PDF de pacientes reales sin el plazo de conservación definido (constitución, principio VI).
 
 ```powershell
-$cuenta = "896618135592"
+$cuenta = "<ID_DE_CUENTA>"
 $registro = "$cuenta.dkr.ecr.sa-east-1.amazonaws.com"
 $ml = "C:\Facultad\MedicIA-ml\shd-local"
 ```
@@ -75,8 +75,8 @@ demo_runtime = {
   # user_pool_arn y secret_arns: sin cambios
   release_key = "releases/demo-v4.tar.gz"
   model_endpoint_arns = [
-    "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-echonext-mini",
-    "arn:aws:sagemaker:sa-east-1:896618135592:endpoint/medicia-dev-shd",
+    "arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-echonext-mini",
+    "arn:aws:sagemaker:sa-east-1:<ID_DE_CUENTA>:endpoint/medicia-dev-shd",
   ]
   pdf_extractor = true
 }
@@ -95,7 +95,7 @@ Esperado: cambian `medicia-dev-sagemaker-boundary` y `medicia-dev-demo-boundary`
 En el tfvars privado de la demo, dentro de `demo`, cambiá `release_key` y `release_sha256` y agregá:
 
 ```hcl
-  extractor_image = "896618135592.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor@sha256:<digest del paso 2>"
+  extractor_image = "<ID_DE_CUENTA>.dkr.ecr.sa-east-1.amazonaws.com/medicia-dev-pdf-extractor@sha256:<digest del paso 2>"
 ```
 
 ```powershell

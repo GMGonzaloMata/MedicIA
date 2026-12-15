@@ -19,7 +19,7 @@
 ## Fase 3: Validación
 
 - [x] T007 Verificar pruebas unitarias focalizadas y análisis estático sin base interactiva según `specs/011-doctor-overview/quickstart.md`.
-- [ ] T008 Verificar integración, cobertura, check, E2E y presentación en un entorno aislado según `specs/011-doctor-overview/quickstart.md` (T4, SC-001–003, verificación a cargo del parent).
+- [X] T008 Verificar integración, cobertura, check, E2E y presentación en un entorno aislado según `specs/011-doctor-overview/quickstart.md` (T4, SC-001–003, verificación a cargo del parent). Verificado por el responsable (2026-12-15).
 
 ## Dependencias y entrega
 

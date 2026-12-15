@@ -6,7 +6,7 @@
 
 **Created**: 2026-11-16
 
-**Status**: En curso: 21 tareas abiertas en tasks.md
+**Status**: Implementada (todas las tareas de tasks.md están completas)
 
 **Input**: Pedido original en [ODD, S1–S13](../../odd/tasks/pdf-unified-report.md#specs). Decisión de alcance: «hagamos informe unificado primero». La entrada habitual será un PDF Mortara compatible, no un archivo preparado por la persona. EchoNext-Mini y E022 son modelos independientes; se unifica la lectura del informe, no sus puntuaciones.
 

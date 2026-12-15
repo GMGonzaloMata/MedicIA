@@ -24,7 +24,7 @@ imprime al final: va en `release_sha256`. `release-out/` no se sube a git. Cada 
 ## 2. Subir el paquete al bucket de releases
 
 ```powershell
-aws s3 cp release-out/demo-v1.tar.gz s3://medicia-releases-dev-896618135592/releases/demo-v1.tar.gz --region sa-east-1
+aws s3 cp release-out/demo-v1.tar.gz s3://medicia-releases-dev-<ID_DE_CUENTA>/releases/demo-v1.tar.gz --region sa-east-1
 ```
 
 Con una identidad que pueda escribir en `releases/*` (el operador de Terraform puede). `release_key` queda

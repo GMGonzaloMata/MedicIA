@@ -44,7 +44,7 @@
 - [X] T010 [P] [US1] Ampliar `tests/unit/modules/analyses/application/request-integrated-analysis.test.ts`: tres componentes en paralelo sin perder resultados, solo SHD disponible, ninguno disponible, falla de SHD con informe parcial y entrada rechazada como `INPUT_REJECTED`
 - [X] T011 [P] [US1] Crear `tests/unit/modules/analyses/infrastructure/http-shd-inference.test.ts`: cuerpo con `sex` 0/1/null, mapeo de 200, 422, 404, 503, tiempo agotado, esquema inválido, respuesta mayor a 4 KiB, huellas incorrectas en la configuración o en la respuesta (`INTERNAL`, sin puntaje) y HTTP fuera de loopback; y crear `tests/unit/modules/analyses/infrastructure/create-raw-ecg-inference.test.ts` para las combinaciones de configuración (ninguna, solo E022, solo SHD, ambas)
 - [X] T012 [P] [US1] Ampliar `tests/unit/app/studies/unified-report.test.tsx` e `integrated-analysis-section.test.tsx` según [contracts/report-presentation.md](contracts/report-presentation.md): sección «Cardiopatía estructural», SHD y `shd` de EchoNext al mismo nivel, variables faltantes, sin alerta ni umbral, informe anterior sin cambios y textos sin la palabra diagnóstico en sentido afirmativo
-- [ ] T013 [P] [US1] Ampliar `tests/integration/analyses/integrated-analysis.test.ts` y `pdf-integrated-access.test.ts`: persistencia del componente `shd`, vencimiento, lectura de un documento anterior y rechazo desde otra clínica; y crear `tests/e2e/study-shd-report.spec.ts` con el recorrido de pedir el análisis y ver SHD en el informe usando extracción e inferencia simuladas explícitas, siguiendo el patrón que usen las pruebas de PDF existentes
+- [X] T013 [P] [US1] Ampliar `tests/integration/analyses/integrated-analysis.test.ts` y `pdf-integrated-access.test.ts`: persistencia del componente `shd`, vencimiento, lectura de un documento anterior y rechazo desde otra clínica; y crear `tests/e2e/study-shd-report.spec.ts` con el recorrido de pedir el análisis y ver SHD en el informe usando extracción e inferencia simuladas explícitas, siguiendo el patrón que usen las pruebas de PDF existentes Verificado por el responsable (2026-12-15).
 
 ### Implementación
 
@@ -56,7 +56,7 @@
 - [X] T019 [US1] En `src/modules/analyses/infrastructure/adapters/create-raw-ecg-inference.ts` combinar los adaptadores configurados (`SHD_INFERENCE_ENDPOINT`, `SHD_MODEL_SHA256`, `SHD_PREPROCESSING_SHA256`): cada modelo sin configuración queda `NOT_AVAILABLE` (`SHD_NOT_CONFIGURED`, `E022_NOT_CONFIGURED`) y devuelve `null` solo si no hay ninguno
 - [X] T020 [US1] Leer la guía aplicable de `node_modules/next/dist/docs/` y actualizar `src/app/(dashboard)/_studies/_components/analysis/unified-report.tsx` según [contracts/report-presentation.md](contracts/report-presentation.md), usando tokens semánticos y filtrando «Función ventricular» a `echonext` y `e022`
 - [X] T021 [US1] Generalizar los textos que solo nombran a E022 en `src/app/(dashboard)/_studies/_components/analysis/integrated-analysis-section.tsx` y `src/app/(dashboard)/_studies/_lib/study-messages.ts`, y ajustar sus pruebas
-- [ ] T022 [US1] [Responsable] Agregar las tres variables `SHD_*`, sin valores secretos, a `.env.example` y a la configuración local
+- [X] T022 [US1] [Responsable] Agregar las tres variables `SHD_*`, sin valores secretos, a `.env.example` y a la configuración local Verificado por el responsable (2026-12-15).
 
 **Checkpoint**: la historia funciona y sus pruebas pasan.
 
